@@ -11,6 +11,8 @@
     <meta name="apple-mobile-web-app-title" content="WikiTok">
     <meta name="theme-color" content="#000000">
     <meta name="mobile-web-app-capable" content="yes">
+    <link id="pwa-manifest-link" rel="manifest">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -92,11 +94,6 @@
             animation: heartPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
 
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 15px rgba(236, 72, 153, 0.4); }
-            50% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.7); }
-        }
-
         /* Custom Scrollbars für Modals & Tabs */
         .custom-scroll {
             overflow-y: auto;
@@ -111,7 +108,7 @@
             border-radius: 9999px;
         }
 
-        /* Safe Area Padding für iPhones mit Notch/Dynamic Island */
+        /* Safe Area Padding für iPhones & Android Gesture-Bar */
         .pt-safe {
             padding-top: max(14px, env(safe-area-inset-top));
         }
@@ -142,6 +139,85 @@
             color: #d4d4d8;
         }
     </style>
+
+    <!-- PWA Manifest & Icon Generator (damit Android Chrome "App installieren" anbietet) -->
+    <script>
+        (function setupPWA() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+
+                // Hintergrund mit edlem Verlauf
+                const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+                bgGrad.addColorStop(0, '#09090b');
+                bgGrad.addColorStop(1, '#18181b');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, 512, 512);
+
+                // Leuchtender Ring
+                const ringGrad = ctx.createLinearGradient(60, 60, 452, 452);
+                ringGrad.addColorStop(0, '#ec4899');
+                ringGrad.addColorStop(1, '#22d3ee');
+                ctx.strokeStyle = ringGrad;
+                ctx.lineWidth = 22;
+                ctx.beginPath();
+                ctx.arc(256, 256, 195, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Typografie "W"
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 220px Inter, system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('W', 256, 268);
+
+                const iconDataUrl = canvas.toDataURL('image/png');
+                const appleLink = document.getElementById('apple-touch-icon-link');
+                if (appleLink) appleLink.href = iconDataUrl;
+
+                const currentUrl = window.location.href.split('#')[0];
+                const manifest = {
+                    name: 'WikiTok – Wissen zum Scrollen',
+                    short_name: 'WikiTok',
+                    description: 'Entdecke Wikipedia-Wissen, Länder und Epochen im vertikalen Feed.',
+                    start_url: currentUrl,
+                    scope: currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1),
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#000000',
+                    theme_color: '#000000',
+                    icons: [
+                        {
+                            src: iconDataUrl,
+                            sizes: '512x512',
+                            type: 'image/png',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = manifestUrl;
+
+                // Minimaler Blob-Service-Worker für Chrome PWA-Installierbarkeit
+                if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {});
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                }
+            } catch (e) {
+                console.warn('PWA Setup Hinweis:', e);
+            }
+        })();
+    </script>
 </head>
 <body class="bg-black text-white antialiased selection:bg-pink-500 selection:text-white">
 
@@ -331,7 +407,7 @@
             <div class="mt-8 bg-zinc-900/60 border border-white/10 rounded-2xl p-4">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Fortschritt & Smartphone-Tipps</h3>
                 <p class="text-xs text-zinc-400 leading-relaxed mb-3">
-                    Dein gesamter Lernfortschritt wird automatisch lokal auf deinem Gerät gespeichert. Tipp: Öffne diese Datei im mobilen Browser und wähle <strong>„Zum Home-Bildschirm hinzufügen“</strong> für echtes Vollbild-App-Feeling!
+                    Dein gesamter Lernfortschritt wird automatisch lokal auf deinem Gerät gespeichert. Tipp: Öffne diese Seite in Chrome oder Safari und wähle <strong>„App installieren“</strong> bzw. <strong>„Zum Home-Bildschirm“</strong> für echtes Vollbild-App-Feeling!
                 </p>
                 <div class="flex flex-wrap gap-2">
                     <button onclick="exportProgressData()" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-white/10 flex items-center justify-center gap-1.5 transition">
@@ -444,160 +520,7 @@
 
     <script>
         /* ==========================================================================
-           1. KURATIERTE EPOCHEN & THEMENGEBIETE (ZUM EINTAUCHEN)
-           ========================================================================== */
-        const HISTORICAL_TOPICS = [
-            {
-                id: 'roman_empire',
-                name: 'Römisches Reich',
-                emoji: '🏛️',
-                era: '753 v. Chr. – 476 n. Chr.',
-                color: 'from-red-600 to-amber-600',
-                desc: 'Von der Gründung Roms über Cäsar und die Kaiserzeit bis zum Untergang Westroms.',
-                seeds: ['Römisches Reich', 'Römische Republik', 'Römische Kaiserzeit', 'Römische Legion', 'Römische Architektur'],
-                milestones: [
-                    'Römisches Reich', 'Römische Republik', 'Gaius Iulius Caesar', 'Augustus',
-                    'Kolosseum', 'Punische Kriege', 'Gladiator', 'Pax Romana',
-                    'Pompeji', 'Konstantin der Große', 'Völkerwanderung', 'Untergang des Römischen Reiches'
-                ]
-            },
-            {
-                id: 'ancient_greece',
-                name: 'Antikes Griechenland',
-                emoji: '🏺',
-                era: 'ca. 800 – 146 v. Chr.',
-                color: 'from-sky-500 to-indigo-600',
-                desc: 'Die Wiege der Demokratie, Philosophie, Olympischen Spiele und Alexander des Großen.',
-                seeds: ['Antikes Griechenland', 'Attische Demokratie', 'Griechische Philosophie', 'Hellenismus'],
-                milestones: [
-                    'Antikes Griechenland', 'Athen', 'Sparta', 'Attische Demokratie',
-                    'Perserkriege', 'Peloponnesischer Krieg', 'Sokrates', 'Platon',
-                    'Aristoteles', 'Alexander der Große', 'Akropolis (Athen)', 'Olympische Spiele der Antike'
-                ]
-            },
-            {
-                id: 'ancient_egypt',
-                name: 'Altes Ägypten',
-                emoji: '🐪',
-                era: 'ca. 3150 – 30 v. Chr.',
-                color: 'from-amber-500 to-yellow-700',
-                desc: 'Pharaonen, monumentale Pyramiden, Hieroglyphen und die Hochkultur am Nil.',
-                seeds: ['Altes Ägypten', 'Pharao', 'Ägyptische Pyramiden', 'Ägyptische Mythologie'],
-                milestones: [
-                    'Altes Ägypten', 'Pyramiden von Gizeh', 'Cheops-Pyramide', 'Tutanchamun',
-                    'Ramses II.', 'Kleopatra VII.', 'Ägyptische Hieroglyphen', 'Stein von Rosetta',
-                    'Tal der Könige', 'Mumifizierung im Alten Ägypten'
-                ]
-            },
-            {
-                id: 'middle_ages',
-                name: 'Mittelalter & Rittertum',
-                emoji: '⚔️',
-                era: 'ca. 500 – 1500 n. Chr.',
-                color: 'from-slate-600 to-zinc-800',
-                desc: 'Burgen, Kaisertum, Kreuzzüge, Klöster und das Leben in der mittelalterlichen Stadt.',
-                seeds: ['Mittelalter', 'Heiliges Römisches Reich', 'Ritter', 'Kreuzzüge', 'Feudalismus'],
-                milestones: [
-                    'Mittelalter', 'Karl der Große', 'Heiliges Römisches Reich', 'Feudalismus',
-                    'Ritter', 'Kreuzzüge', 'Schwarzer Tod', 'Hanse',
-                    'Gotik', 'Inquisition'
-                ]
-            },
-            {
-                id: 'vikings',
-                name: 'Wikinger & Nordische Welt',
-                emoji: '🛡️',
-                era: 'ca. 793 – 1066 n. Chr.',
-                color: 'from-cyan-600 to-teal-800',
-                desc: 'Seefahrer, Entdecker Amerikas, Drachenboote und die Götterwelt von Asgard.',
-                seeds: ['Wikinger', 'Wikingerzeit', 'Nordische Mythologie', 'Wikingerschiff'],
-                milestones: [
-                    'Wikinger', 'Wikingerzeit', 'Wikingerschiff', 'Leif Eriksson',
-                    'Nordische Mythologie', 'Odin', 'Thor', 'Runen'
-                ]
-            },
-            {
-                id: 'renaissance',
-                name: 'Renaissance & Entdecker',
-                emoji: '🎨',
-                era: '15. – 17. Jahrhundert',
-                color: 'from-purple-600 to-pink-600',
-                desc: 'Wiedergeburt der Antike, Leonardo da Vinci, Buchdruck und die Entdeckung der Welt.',
-                seeds: ['Renaissance', 'Zeitalter der Entdeckungen', 'Humanismus', 'Reformation'],
-                milestones: [
-                    'Renaissance', 'Leonardo da Vinci', 'Michelangelo', 'Johannes Gutenberg',
-                    'Christoph Kolumbus', 'Ferdinand Magellan', 'Reformation', 'Nikolaus Kopernikus',
-                    'Galileo Galilei'
-                ]
-            },
-            {
-                id: 'industrial_rev',
-                name: 'Industrielle Revolution',
-                emoji: '⚙️',
-                era: '18. – 19. Jahrhundert',
-                color: 'from-orange-600 to-stone-700',
-                desc: 'Dampfmaschinen, Eisenbahnen, Erfindungen und der Wandel zur modernen Gesellschaft.',
-                seeds: ['Industrielle Revolution', 'Dampfmaschine', 'Industrialisierung', 'Erfindungen des 19. Jahrhunderts'],
-                milestones: [
-                    'Industrielle Revolution', 'Dampfmaschine', 'James Watt', 'Eisenbahn',
-                    'Französische Revolution', 'Napoleon Bonaparte', 'Wiener Kongress', 'Elektrizität'
-                ]
-            },
-            {
-                id: 'world_wars_20c',
-                name: '20. Jahrhundert & Weltgeschichte',
-                emoji: '🌐',
-                era: '1900 – 1999',
-                color: 'from-blue-700 to-slate-900',
-                desc: 'Schlüsselereignisse der Moderne: Weltkriege, Kalter Krieg, Mondlandung und Mauerfall.',
-                seeds: ['20. Jahrhundert', 'Kalter Krieg', 'Raumfahrtgeschichte', 'Zeitgeschichte'],
-                milestones: [
-                    'Erster Weltkrieg', 'Weimarer Republik', 'Zweiter Weltkrieg', 'Vereinte Nationen',
-                    'Kalter Krieg', 'Apollo 11', 'Berliner Mauer', 'Deutsche Wiedervereinigung'
-                ]
-            },
-            {
-                id: 'wonders_arch',
-                name: 'Weltwunder & Baukunst',
-                emoji: '🗿',
-                era: 'Alle Epochen',
-                color: 'from-emerald-600 to-teal-700',
-                desc: 'Monumentale Bauwerke der Menschheit – von den Sieben Weltwundern bis Machu Picchu.',
-                seeds: ['Sieben Weltwunder', 'UNESCO-Welterbe', 'Monumentalbau', 'Antike Bauwerke'],
-                milestones: [
-                    'Sieben Weltwunder', 'Chinesische Mauer', 'Machu Picchu', 'Petra (Jordanien)',
-                    'Taj Mahal', 'Angkor Wat', 'Stonehenge', 'Hagia Sophia'
-                ]
-            },
-            {
-                id: 'mythology',
-                name: 'Mythologie & Sagenwelten',
-                emoji: '⚡',
-                era: 'Kulturgeschichte',
-                color: 'from-fuchsia-600 to-indigo-700',
-                desc: 'Götter, Helden, Epen und Sagen aus Griechenland, Rom, Ägypten und dem Norden.',
-                seeds: ['Griechische Mythologie', 'Römische Mythologie', 'Mythologie', 'Heldensage'],
-                milestones: [
-                    'Griechische Mythologie', 'Zeus', 'Ilias', 'Odyssee',
-                    'Trojanischer Krieg', 'Herakles', 'Artussage', 'Nibelungensage'
-                ]
-            }
-        ];
-
-        // Onboarding-Interessenkategorien
-        const ONBOARDING_INTERESTS = [
-            { id: 'history', label: 'Geschichte & Antike', emoji: '🏛️', seeds: ['Antike', 'Römisches Reich', 'Mittelalter', 'Weltgeschichte'] },
-            { id: 'science', label: 'Wissenschaft & Physik', emoji: '🔬', seeds: ['Quantenphysik', 'Wissenschaftsgeschichte', 'Physik', 'Chemie'] },
-            { id: 'space', label: 'Weltraum & Astronomie', emoji: '🚀', seeds: ['Astronomie', 'Astrophysik', 'Raumfahrt', 'Sonnensystem'] },
-            { id: 'nature', label: 'Natur, Tiere & Ozeane', emoji: '🐋', seeds: ['Evolution', 'Meeresbiologie', 'Ökosystem', 'Tierwelt'] },
-            { id: 'geography', label: 'Länder & Geografie', emoji: '🌍', seeds: ['Geographie', 'Weltwunder', 'Kontinente', 'Kulturgeographie'] },
-            { id: 'tech', label: 'Technik & KI', emoji: '🤖', seeds: ['Künstliche Intelligenz', 'Informatik', 'Erfindungen', 'Robotik'] },
-            { id: 'philosophy', label: 'Philosophie & Psychologie', emoji: '🧠', seeds: ['Philosophie', 'Psychologie', 'Stoizismus', 'Kognitionswissenschaft'] },
-            { id: 'art', label: 'Kunst, Musik & Architektur', emoji: '🎨', seeds: ['Kunstgeschichte', 'Architektur', 'Klassische Musik', 'Renaissance'] }
-        ];
-
-        /* ==========================================================================
-           2. DATENBANK: ALLE LÄNDER DER WELT NACH KONTINENTEN (DEUTSCHE WIKIPEDIA)
+           1. DATENBANK: ALLE LÄNDER DER WELT NACH KONTINENTEN (DEUTSCHE WIKIPEDIA)
            ========================================================================== */
         const CONTINENTS_DATA = [
             {
@@ -730,7 +653,6 @@
             { id: 'philosophy', label: 'Philosophie & Ideen', emoji: '📜', seeds: ['Philosophie', 'Stoizismus', 'Ethik', 'Logik', 'Aufklärung'] }
         ];
 
-        // Offene Themenwelten ohne 100%-Abschlussdeckel: Kuratierte Einstiegspunkte + Suchbegriffe für endlose Entdeckungen
         const HISTORICAL_WORLDS = [
             {
                 id: 'rome',
@@ -837,17 +759,14 @@
             'from-amber-950 via-zinc-900 to-stone-900'
         ];
 
-        // Organische Langzeit-Entdecker-Stufen basierend auf Wissens-XP (echte Lesezeit & Vertiefung)
-        // 1 XP ≈ 10 Sekunden konzentriertes Lesen (inkl. Bonus für vollständigen Artikel & Merken)
-        // Höchste Stufe (2.600 XP) entspricht ~6+ Stunden echtem Reinlesen in eine Epoche!
         const TOPIC_DEPTH_LEVELS = [
             { min: 0,    label: 'Unentdeckt',    badgeClass: 'bg-zinc-800 text-zinc-400 border-white/10' },
-            { min: 15,   label: '🌱 Neugierig',  badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' }, // ~2–3 Min. echtes Lesen
-            { min: 75,   label: '🧭 Entdecker',  badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30' },       // ~12–15 Min.
-            { min: 250,  label: '📚 Kenner',     badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-400/30' },       // ~40–50 Min.
-            { min: 650,  label: '🎓 Gelehrter',  badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-400/30' }, // ~1,5–2 Std.
-            { min: 1400, label: '🏛️ Chronist',   badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40' },    // ~3,5–4 Std.
-            { min: 2600, label: '👑 Großmeister', badgeClass: 'bg-rose-500/20 text-rose-200 border-rose-400/50' }       // ~6+ Std. echtes Studium
+            { min: 15,   label: '🌱 Neugierig',  badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' },
+            { min: 75,   label: '🧭 Entdecker',  badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30' },
+            { min: 250,  label: '📚 Kenner',     badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-400/30' },
+            { min: 650,  label: '🎓 Gelehrter',  badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-400/30' },
+            { min: 1400, label: '🏛️ Chronist',   badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40' },
+            { min: 2600, label: '👑 Großmeister', badgeClass: 'bg-rose-500/20 text-rose-200 border-rose-400/50' }
         ];
 
         function getTopicDepthInfo(xp) {
@@ -867,7 +786,6 @@
         }
 
         function formatStudyTimeFromXp(xp) {
-            // 1 XP entspricht ca. 10 Sekunden aktiver Lesezeit
             const totalMinutes = Math.floor((xp || 0) / 6);
             if (totalMinutes < 1) return '< 1 Min.';
             if (totalMinutes < 60) return `${totalMinutes} Min.`;
@@ -1022,42 +940,39 @@
         const STORAGE_KEY = 'wikitok_de_user_progress_v2';
 
         let userState = {
-            readArticles: [],          // Array von Artikeltiteln
-            likedArticles: [],         // Array von Objekten: { title, extract, thumbnail, url }
-            visitedCountries: [],      // Array von kanonischen Ländernamen
-            unlockedBadges: [],        // Array von Achievement-IDs
-            selectedInterests: [],     // IDs aus INTEREST_TOPICS
-            onboardingDone: false,     // Ob das Interessen-Onboarding gezeigt wurde
-            topicDiscoveries: {},      // Legacy-Zähler für Migration
-            topicXp: {},               // { worldId: wissensXp } – wächst nur durch echte Lesezeit!
-            articleXpEarned: {},       // { articleTitle: bisherVerdienteXp } – verhindert Farmen desselben Artikels
-            totalStudySeconds: 0,      // Gesamte aktive Lesezeit in Sekunden
+            readArticles: [],
+            likedArticles: [],
+            visitedCountries: [],
+            unlockedBadges: [],
+            selectedInterests: [],
+            onboardingDone: false,
+            topicDiscoveries: {},
+            topicXp: {},
+            articleXpEarned: {},
+            totalStudySeconds: 0,
             streak: 1,
             lastActiveDate: new Date().toISOString().split('T')[0]
         };
 
-        // Laufzeit-Zustand
         let currentTab = 'feed';
-        let feedCategory = 'random'; // 'random' | 'countries' | 'science' | 'history'
-        let diveTopic = null;        // { id?, title, queries: [], starterQueue: [] } oder null
+        let feedCategory = 'random';
+        let diveTopic = null;
         let isLoadingBatch = false;
-        let loadedArticlesCache = new Map(); // title -> articleData
-        let articleWorldContext = new Map(); // title -> worldId (merkt sich, aus welcher Themenwelt der Artikel kam)
+        let loadedArticlesCache = new Map();
+        let articleWorldContext = new Map();
         let isSingleCountryMode = false;
         let savedFeedScrollTop = 0;
         let savedFeedHTML = '';
         let tempOnboardingSelection = new Set();
 
-        // Aktives Lesezeit-Tracking (erkennt echtes Lesen vs. schnelles Durchscrollen)
         let activeReadingSession = {
             title: null,
-            mode: null, // 'card' | 'drawer'
+            mode: null,
             startedAt: 0,
             lastInteractionAt: 0,
             drawerScrollDepth: 0
         };
         let readingTickInterval = null;
-        let lastToastTime = 0;
 
         function loadUserState() {
             try {
@@ -1074,7 +989,6 @@
                         selectedInterests: parsed.selectedInterests || []
                     };
 
-                    // Einmalige sanfte Migration falls bereits alte Entdeckungen vorhanden waren
                     if (Object.keys(userState.topicXp).length === 0 && Object.keys(userState.topicDiscoveries).length > 0) {
                         Object.entries(userState.topicDiscoveries).forEach(([wId, count]) => {
                             userState.topicXp[wId] = count * 8;
@@ -1111,12 +1025,10 @@
         }
 
         /* ==========================================================================
-           4. WIKIPEDIA API INTEGRATION (INCL. EINTAUCHEN & LERNENDER ALGORITHMUS)
+           4. WIKIPEDIA API INTEGRATION
            ========================================================================== */
         async function fetchSingleRandomArticle() {
-            // 1. EINTAUCHEN-FOKUSMODUS AKTIV (Epoche oder eigenes Thema)
             if (diveTopic) {
-                // Falls noch kuratierte Einstiegspunkte in der Warteschlange sind, zuerst diese zeigen
                 if (diveTopic.starterQueue && diveTopic.starterQueue.length > 0) {
                     const nextStarter = diveTopic.starterQueue.shift();
                     const art = await fetchArticleByTitle(nextStarter);
@@ -1126,7 +1038,6 @@
                     return art;
                 }
 
-                // Danach unendlicher Kaninchenbau über Wikipedia-Suche im Themengebiet
                 const q = diveTopic.queries[Math.floor(Math.random() * diveTopic.queries.length)];
                 const offset = Math.floor(Math.random() * 45);
                 const searchUrl = `https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&sroffset=${offset}&srlimit=12&format=json&origin=*`;
@@ -1143,7 +1054,6 @@
                 }
             }
 
-            // 2. KATEGORIE: LÄNDER -> direkt aus unserer Welt-Liste ziehen!
             if (feedCategory === 'countries') {
                 const all = Array.from(ALL_COUNTRIES_SET);
                 const unvisited = all.filter(c => !userState.visitedCountries.includes(c));
@@ -1152,7 +1062,6 @@
                 return await fetchArticleByTitle(randomCountry);
             }
 
-            // 3. KATEGORIE: WISSENSCHAFT ODER GESCHICHTE
             if (feedCategory === 'science' || feedCategory === 'history') {
                 const seeds = TOPIC_SEEDS[feedCategory];
                 const seed = seeds[Math.floor(Math.random() * seeds.length)];
@@ -1167,7 +1076,6 @@
                 }
             }
 
-            // 4. LERNENDER "FOR YOU"-ALGORITHMUS (Likes & gewählte Interessen einmischen)
             const roll = Math.random();
             if (userState.likedArticles.length > 0 && roll < 0.35) {
                 const likedPick = userState.likedArticles[Math.floor(Math.random() * Math.min(userState.likedArticles.length, 8))];
@@ -1202,7 +1110,6 @@
                 }
             }
 
-            // 5. STANDARD: Offizielle deutsche Wikipedia REST API für zufällige Zusammenfassung
             const response = await fetch('https://de.wikipedia.org/api/rest_v1/page/random/summary', {
                 headers: { 'Accept': 'application/json' }
             });
@@ -1275,7 +1182,7 @@
         }
 
         /* ==========================================================================
-           6. KARTEN-RENDERING (TIKTOK STYLE)
+           5. KARTEN-RENDERING (TIKTOK STYLE)
            ========================================================================== */
         function createSkeletonCard() {
             const div = document.createElement('div');
@@ -1344,7 +1251,6 @@
             }
 
             card.innerHTML = `
-                <!-- Hintergrundbild oder abstraktes Design -->
                 ${imgUrl ? `
                     <img src="${imgUrl}" alt="${escapeHtml(article.title)}" loading="lazy"
                          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
@@ -1354,15 +1260,12 @@
                     <div class="absolute inset-0 bg-gradient-to-br ${gradientClass}"></div>
                 `}
 
-                <!-- Dunkles Verlaufs-Overlay für gute Lesbarkeit -->
                 <div class="card-gradient-overlay absolute inset-0 pointer-events-none"></div>
 
-                <!-- Doppeltipp Herz-Animation -->
                 <div class="double-tap-heart hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
                     <i data-lucide="heart" class="w-24 h-24 text-pink-500 fill-pink-500 drop-shadow-2xl"></i>
                 </div>
 
-                <!-- Karteninhalt unten -->
                 <div class="relative z-10 w-full max-w-lg mx-auto px-4 pb-safe flex items-end justify-between gap-3">
                     <div class="flex-1 min-w-0 pb-2">
                         <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
@@ -1385,9 +1288,7 @@
                         </div>
                     </div>
 
-                    <!-- Rechte Seite: TikTok-Action-Bar -->
                     <div class="flex flex-col items-center gap-5 pb-3 shrink-0">
-                        <!-- Gefällt mir / Merkliste -->
                         <button onclick="toggleLikeArticle('${escapeAttr(article.title)}', this)" class="group flex flex-col items-center gap-1 focus:outline-none">
                             <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center transition transform active:scale-75 group-hover:bg-white/15">
                                 <i data-lucide="heart" class="like-icon w-6 h-6 transition-colors ${isLiked ? 'text-pink-500 fill-pink-500' : 'text-white'}"></i>
@@ -1395,7 +1296,6 @@
                             <span class="like-label text-[11px] font-bold text-zinc-200 drop-shadow">${isLiked ? 'Gemerkt' : 'Merken'}</span>
                         </button>
 
-                        <!-- Teilen -->
                         <button onclick="shareArticle('${escapeAttr(article.title)}', '${escapeAttr(wikiUrl)}')" class="group flex flex-col items-center gap-1 focus:outline-none">
                             <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center transition transform active:scale-75 group-hover:bg-white/15">
                                 <i data-lucide="share-2" class="w-5 h-5 text-white"></i>
@@ -1403,7 +1303,6 @@
                             <span class="text-[11px] font-bold text-zinc-200 drop-shadow">Teilen</span>
                         </button>
 
-                        <!-- Direkt in dieses Thema eintauchen -->
                         <button onclick="startCustomDiveByTerm('${escapeAttr(article.title)}')" class="group flex flex-col items-center gap-1 focus:outline-none" title="Mehr zu diesem Thema entdecken">
                             <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-amber-400/30 flex items-center justify-center transition transform active:scale-75 group-hover:bg-amber-500/20">
                                 <i data-lucide="compass" class="w-5 h-5 text-amber-300"></i>
@@ -1414,7 +1313,6 @@
                 </div>
             `;
 
-            // Doppeltipp zum Liken
             let lastTap = 0;
             card.addEventListener('touchend', (e) => {
                 if (e.target.closest('button')) return;
@@ -1450,7 +1348,7 @@
         }
 
         /* ==========================================================================
-           7. SCROLL-TRACKING, AKTIVE LESEZEIT-ERKENNUNG & ERFOLGE-LOGIK
+           6. SCROLL-TRACKING, AKTIVE LESEZEIT-ERKENNUNG & ERFOLGE-LOGIK
            ========================================================================== */
         const cardObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -1459,7 +1357,6 @@
                     const title = card.dataset.title;
                     if (title) {
                         markArticleAsRead(title);
-                        // Starte Lesezeit-Messung für diese Karte (erst nach Mindestverweildauer gibt es XP)
                         if (activeReadingSession.mode !== 'drawer') {
                             startReadingSession(title, 'card');
                         }
@@ -1519,7 +1416,6 @@
             const worldIds = getMatchingWorldIdsForArticle(title);
             if (worldIds.length === 0) return;
 
-            // Deckel pro Artikel, damit man nicht einen einzigen Artikel endlos offen lassen kann
             const alreadyEarned = userState.articleXpEarned[title] || 0;
             if (alreadyEarned >= maxCapForArticle) return;
 
@@ -1554,7 +1450,6 @@
             }
         }
 
-        // Taktgeber prüft jede Sekunde, ob der Nutzer wirklich liest (und nicht nur schnell wischt oder AFK ist)
         function initActiveReadingTracker() {
             if (readingTickInterval) clearInterval(readingTickInterval);
 
@@ -1577,23 +1472,17 @@
                 const dwellSeconds = (now - activeReadingSession.startedAt) / 1000;
                 const idleSeconds = (now - activeReadingSession.lastInteractionAt) / 1000;
 
-                // AFK-Schutz: Nach 45 Sek. ohne jede Berührung/Scrollen pausiert die Lesezeit-Wertung
                 if (idleSeconds > 45) return;
 
                 if (activeReadingSession.mode === 'card') {
-                    // Schnelles Durchscrollen (< 4 Sekunden auf einer Karte) bringt 0 XP!
                     if (dwellSeconds >= 4) {
                         userState.totalStudySeconds = (userState.totalStudySeconds || 0) + 1;
-                        // Karten-Zusammenfassung: max. 3 XP pro Artikel (~30 Sek. ruhiges Lesen der Kurzfassung)
                         awardTopicStudyXp(activeReadingSession.title, 0.12, 3);
                     }
                 } else if (activeReadingSession.mode === 'drawer') {
-                    // Im vollständigen Artikel-Reader: echtes Vertiefen wird höher belohnt!
                     if (dwellSeconds >= 3) {
                         userState.totalStudySeconds = (userState.totalStudySeconds || 0) + 1;
-                        // Je weiter man im langen Artikel nach unten liest, desto stärker der Lerneffekt
                         const depthBonus = activeReadingSession.drawerScrollDepth > 0.35 ? 0.25 : 0.16;
-                        // Bis zu 35 XP (~6 Min. intensives Lesen eines langen Wikipedia-Artikels)
                         awardTopicStudyXp(activeReadingSession.title, depthBonus, 35);
                     }
                 }
@@ -1604,13 +1493,11 @@
             let stateChanged = false;
             const isNewArticle = !userState.readArticles.includes(title);
 
-            // 1. Artikel zu gesehenen Artikeln hinzufügen (Themen-XP gibt es erst durch echte Lesezeit!)
             if (isNewArticle) {
                 userState.readArticles.push(title);
                 stateChanged = true;
             }
 
-            // 2. Prüfen, ob der Artikel ein Land der Welt ist!
             const canonicalCountry = matchCountryName(title);
             if (canonicalCountry && !userState.visitedCountries.includes(canonicalCountry)) {
                 userState.visitedCountries.push(canonicalCountry);
@@ -1662,18 +1549,16 @@
         }
 
         /* ==========================================================================
-           9. TAB-NAVIGATION, THEMENWELTEN & LÄNDER-CHALLENGE INTERAKTIONEN
+           7. TAB-NAVIGATION, THEMENWELTEN & LÄNDER-CHALLENGE INTERAKTIONEN
            ========================================================================== */
         function switchTab(tabName) {
             currentTab = tabName;
 
-            // Views ein-/ausblenden
             document.getElementById('view-feed').classList.toggle('hidden', tabName !== 'feed');
             document.getElementById('view-topics').classList.toggle('hidden', tabName !== 'topics');
             document.getElementById('view-countries').classList.toggle('hidden', tabName !== 'countries');
             document.getElementById('view-achievements').classList.toggle('hidden', tabName !== 'achievements');
 
-            // Tab-Button Styling aktualisieren
             const tabs = ['feed', 'topics', 'countries', 'achievements'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`tab-btn-${t}`);
@@ -1696,7 +1581,6 @@
             }
         }
 
-        /* -------------------- HISTORISCHE THEMENWELTEN (OFFENES MODELL) -------------------- */
         function renderTopicsView() {
             const listEl = document.getElementById('topics-worlds-list');
             const totalBadge = document.getElementById('topics-total-explored-badge');
@@ -1737,7 +1621,6 @@
                         </div>
                     </div>
 
-                    <!-- Dezenter Fortschritt zum nächsten Rang (exponentiell anspruchsvoller) -->
                     <div class="mb-3">
                         <div class="flex justify-between text-[10px] text-zinc-400 mb-1">
                             <span>${Math.floor(xp)} Wissens-XP</span>
@@ -1752,7 +1635,6 @@
                         ${escapeHtml(world.desc)}
                     </p>
 
-                    <!-- Kuratierte Einstiegspunkte ohne Abschlusszwang -->
                     <div class="mb-3.5">
                         <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">
                             Einstiegspunkte & Schlüsselkapitel
@@ -1779,7 +1661,6 @@
                         </div>
                     </div>
 
-                    <!-- Aktionen: Eintauchen & Zufälliger Kaninchenbau-Start -->
                     <div class="flex gap-2 pt-2 border-t border-white/5">
                         <button onclick="startWorldDive('${escapeAttr(world.id)}', false)"
                             class="flex-1 bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
@@ -1969,7 +1850,7 @@
         }
 
         /* ==========================================================================
-           10. INTERAKTIONEN: LIKEN, TEILEN, GANZER ARTIKEL
+           8. INTERAKTIONEN: LIKEN, TEILEN, GANZER ARTIKEL
            ========================================================================== */
         function toggleLikeArticle(title, btnElement) {
             const article = loadedArticlesCache.get(title);
@@ -1987,7 +1868,6 @@
                     url: article?.content_urls?.mobile?.page || `https://de.wikipedia.org/wiki/${encodeURIComponent(title)}`
                 });
                 nowLiked = true;
-                // Kleiner Bonus für bewusstes Kuratieren eines interessanten Artikels
                 awardTopicStudyXp(title, 2, 35);
             }
 
@@ -2044,7 +1924,7 @@
         }
 
         /* ==========================================================================
-           11. GANZER ARTIKEL DRAWER (SLIDE-UP READER)
+           9. GANZER ARTIKEL DRAWER (SLIDE-UP READER)
            ========================================================================== */
         async function openArticleDrawer(title) {
             const drawer = document.getElementById('article-drawer');
@@ -2065,7 +1945,6 @@
             markArticleAsRead(title);
             startReadingSession(title, 'drawer');
 
-            // Scroll-Tiefe im langen Artikel verfolgen, um echtes Durchlesen zu erkennen
             bodyEl.onscroll = () => {
                 registerUserActivity();
                 const maxScroll = bodyEl.scrollHeight - bodyEl.clientHeight;
@@ -2250,24 +2129,10 @@
         }
 
         /* ==========================================================================
-           13. ERFOLGE & PROFIL VIEW RENDERING
+           10. ERFOLGE & PROFIL VIEW RENDERING
            ========================================================================== */
         function renderAchievementsView() {
             updateUIStats();
-
-            // Aktive Interessen-Tags im Profil anzeigen
-            const tagsEl = document.getElementById('profile-interest-tags');
-            if (tagsEl) {
-                const selectedObjs = (userState.interests || [])
-                    .map(id => ONBOARDING_INTERESTS.find(i => i.id === id))
-                    .filter(Boolean);
-                tagsEl.innerHTML = selectedObjs.map(i => `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-200 border border-cyan-400/30">
-                        <span>${i.emoji}</span>
-                        <span>${i.label}</span>
-                    </span>
-                `).join('');
-            }
 
             const listEl = document.getElementById('achievements-list');
             listEl.innerHTML = '';
@@ -2308,7 +2173,6 @@
                 listEl.appendChild(item);
             });
 
-            // Merkliste rendern
             const likedEl = document.getElementById('liked-articles-list');
             if (userState.likedArticles.length === 0) {
                 likedEl.innerHTML = `
@@ -2372,7 +2236,6 @@
             document.getElementById('unlocked-badges-text').textContent = `${userState.unlockedBadges.length}/${ACHIEVEMENTS_LIST.length}`;
             document.getElementById('liked-list-count').textContent = userState.likedArticles.length;
 
-            // Interessen-Chips im Profil aktualisieren
             const summaryEl = document.getElementById('user-interests-summary');
             if (summaryEl) {
                 const chosen = (userState.selectedInterests || [])
@@ -2391,56 +2254,7 @@
         }
 
         /* ==========================================================================
-           11. KATEGORIE-FILTER MODAL
-           ========================================================================== */
-        function openCategoryModal() {
-            document.getElementById('category-modal').classList.remove('hidden');
-            document.querySelectorAll('.cat-option').forEach(btn => {
-                if (btn.dataset.cat === feedCategory) {
-                    btn.classList.add('border-cyan-400', 'bg-cyan-500/15');
-                } else {
-                    btn.classList.remove('border-cyan-400', 'bg-cyan-500/15');
-                }
-            });
-        }
-
-        function closeCategoryModal(e) {
-            if (e && e.target !== e.currentTarget) return;
-            document.getElementById('category-modal').classList.add('hidden');
-        }
-
-        function setFeedCategory(cat) {
-            feedCategory = cat;
-            diveTopic = null;
-            closeCategoryModal();
-
-            const pill = document.getElementById('active-filter-pill');
-            const label = document.getElementById('active-filter-label');
-            const names = {
-                random: 'Zufall',
-                countries: '🌍 Länder & Geografie',
-                science: '🔬 Wissenschaft & Natur',
-                history: '🏛️ Geschichte & Kultur'
-            };
-
-            if (cat === 'random') {
-                pill.classList.add('hidden');
-            } else {
-                label.textContent = `Fokus: ${names[cat]}`;
-                pill.classList.remove('hidden');
-            }
-
-            // Feed neu laden mit neuer Kategorie
-            isSingleCountryMode = false;
-            document.getElementById('single-country-banner').classList.add('hidden');
-            loadedArticlesCache.clear();
-            const container = document.getElementById('feed-container');
-            container.innerHTML = '';
-            loadMoreFeedCards(4);
-        }
-
-        /* ==========================================================================
-           12. DEZENTE MICRO-TOAST BENACHRICHTIGUNGEN & BACKUP
+           11. DEZENTE MICRO-TOAST BENACHRICHTIGUNGEN & BACKUP
            ========================================================================== */
         function showToast(title, subtitle, type = 'info') {
             const container = document.getElementById('toast-container');
