@@ -370,24 +370,91 @@
             </div>
 
             <!-- Backup & App-Info Bereich -->
-            <div class="mt-8 bg-zinc-900/60 border border-white/10 rounded-2xl p-4">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Fortschritt & Smartphone-Tipps</h3>
-                <p class="text-xs text-zinc-400 leading-relaxed mb-3">
-                    Dein gesamter Lernfortschritt wird automatisch lokal auf deinem Gerät gespeichert. Tipp: Öffne diese Seite in Chrome oder Safari und wähle <strong>„App installieren“</strong> bzw. <strong>„Zum Home-Bildschirm“</strong> für echtes Vollbild-App-Feeling!
-                </p>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="exportProgressData()" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-white/10 flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i>
-                        <span>Backup kopieren</span>
-                    </button>
-                    <button onclick="promptImportData()" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-white/10 flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>Backup laden</span>
-                    </button>
+            <div class="mt-8 bg-zinc-900/60 border border-white/10 rounded-2xl p-4 space-y-4">
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3 flex items-center gap-1.5">
+                        <i data-lucide="settings" class="w-3.5 h-3.5 text-cyan-400"></i>
+                        <span>Einstellungen & Anpassung</span>
+                    </h3>
+
+                    <div class="space-y-2.5">
+                        <!-- Einstellung 1: Immer echte Bilder -->
+                        <label class="flex items-center justify-between gap-3 bg-zinc-950/70 border border-white/5 rounded-xl p-3 cursor-pointer">
+                            <div>
+                                <div class="text-xs font-bold text-white">Immer echte Fotos anzeigen</div>
+                                <div class="text-[11px] text-zinc-400">Sucht automatisch passende Bilder, falls ein Artikel keines hat</div>
+                            </div>
+                            <input type="checkbox" id="setting-always-images" onchange="updateAppSetting('alwaysImages', this.checked)" class="w-4 h-4 accent-cyan-400 rounded">
+                        </label>
+
+                        <!-- Einstellung 2: Textgröße -->
+                        <div class="flex items-center justify-between gap-3 bg-zinc-950/70 border border-white/5 rounded-xl p-3">
+                            <div>
+                                <div class="text-xs font-bold text-white">Textgröße im Feed</div>
+                                <div class="text-[11px] text-zinc-400">Lesbarkeit der Artikel-Vorschau</div>
+                            </div>
+                            <div class="flex bg-zinc-900 p-0.5 rounded-lg border border-white/10 text-[11px] font-bold">
+                                <button onclick="updateAppSetting('fontSize', 'normal')" id="font-btn-normal" class="px-2.5 py-1 rounded-md transition">Normal</button>
+                                <button onclick="updateAppSetting('fontSize', 'large')" id="font-btn-large" class="px-2.5 py-1 rounded-md transition">Groß</button>
+                            </div>
+                        </div>
+
+                        <!-- Einstellung 3: Vorschau-Länge -->
+                        <div class="flex items-center justify-between gap-3 bg-zinc-950/70 border border-white/5 rounded-xl p-3">
+                            <div>
+                                <div class="text-xs font-bold text-white">Vorschau-Textlänge</div>
+                                <div class="text-[11px] text-zinc-400">Wie viel Text direkt auf der Karte steht</div>
+                            </div>
+                            <div class="flex bg-zinc-900 p-0.5 rounded-lg border border-white/10 text-[11px] font-bold">
+                                <button onclick="updateAppSetting('extractLength', 'short')" id="len-btn-short" class="px-2.5 py-1 rounded-md transition">Kurz</button>
+                                <button onclick="updateAppSetting('extractLength', 'long')" id="len-btn-long" class="px-2.5 py-1 rounded-md transition">Ausführlich</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zurücksetzen Optionen -->
+                <div class="pt-3 border-t border-white/10">
+                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Daten & Fortschritt zurücksetzen</h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="openResetConfirmModal('interests')" class="bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold py-2.5 px-3 rounded-xl border border-white/10 transition active:scale-95">
+                            Interessen & Likes löschen
+                        </button>
+                        <button onclick="openResetConfirmModal('all')" class="bg-rose-950/50 hover:bg-rose-900/60 text-rose-200 text-xs font-semibold py-2.5 px-3 rounded-xl border border-rose-500/30 transition active:scale-95">
+                            Erfolge & alles zurücksetzen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Backup -->
+                <div class="pt-3 border-t border-white/10">
+                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Spielstand sichern</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportProgressData()" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-white/10 flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i>
+                            <span>Backup kopieren</span>
+                        </button>
+                        <button onclick="promptImportData()" class="flex-1 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl border border-white/10 flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span>Backup laden</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- ==================== MODAL: ZURÜCKSETZEN BESTÄTIGUNG ==================== -->
+    <div id="reset-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeResetConfirmModal(event)">
+        <div class="bg-zinc-900 border border-white/15 w-full max-w-sm rounded-3xl p-5 shadow-2xl" onclick="event.stopPropagation()">
+            <h3 id="reset-modal-title" class="text-lg font-extrabold text-white mb-1.5">Wirklich zurücksetzen?</h3>
+            <p id="reset-modal-desc" class="text-xs text-zinc-300 leading-relaxed mb-4">Diese Aktion kann nicht rückgängig gemacht werden.</p>
+            <div class="flex gap-2 justify-end">
+                <button onclick="closeResetConfirmModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-zinc-800 text-zinc-300">Abbrechen</button>
+                <button onclick="executeConfirmedReset()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-500 text-white">Ja, zurücksetzen</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== MODAL: INTERESSEN-ONBOARDING ==================== -->
     <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-between p-5 pt-safe pb-safe overflow-y-auto">
@@ -916,6 +983,11 @@
             topicXp: {},
             articleXpEarned: {},
             totalStudySeconds: 0,
+            settings: {
+                alwaysImages: true,
+                fontSize: 'normal',
+                extractLength: 'long'
+            },
             streak: 1,
             lastActiveDate: new Date().toISOString().split('T')[0]
         };
@@ -926,19 +998,12 @@
         let isLoadingBatch = false;
         let loadedArticlesCache = new Map();
         let articleWorldContext = new Map();
+        let fallbackPhotoCache = new Map();
+        let pendingResetType = null;
         let isSingleCountryMode = false;
         let savedFeedScrollTop = 0;
         let savedFeedHTML = '';
         let tempOnboardingSelection = new Set();
-
-        let activeReadingSession = {
-            title: null,
-            mode: null,
-            startedAt: 0,
-            lastInteractionAt: 0,
-            drawerScrollDepth: 0
-        };
-        let readingTickInterval = null;
 
         function loadUserState() {
             try {
@@ -952,18 +1017,31 @@
                         topicXp: parsed.topicXp || {},
                         articleXpEarned: parsed.articleXpEarned || {},
                         totalStudySeconds: parsed.totalStudySeconds || 0,
-                        selectedInterests: parsed.selectedInterests || []
+                        selectedInterests: parsed.selectedInterests || [],
+                        settings: {
+                            alwaysImages: true,
+                            fontSize: 'normal',
+                            extractLength: 'long',
+                            ...(parsed.settings || {})
+                        }
                     };
 
                     if (Object.keys(userState.topicXp).length === 0 && Object.keys(userState.topicDiscoveries).length > 0) {
-                        Object.entries(userState.topicDiscoveries).forEach(([wId, count]) => {
-                            userState.topicXp[wId] = count * 8;
-                        });
+                        for (const [k, count] of Object.entries(userState.topicDiscoveries)) {
+                            userState.topicXp[k] = count * 10;
+                        }
+                    }
+
+                    const today = new Date().toISOString().split('T')[0];
+                    if (userState.lastActiveDate !== today) {
+                        const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+                        userState.streak = (userState.lastActiveDate === yesterday) ? (userState.streak || 1) + 1 : 1;
+                        userState.lastActiveDate = today;
+                        saveUserState();
                     }
                 }
-                updateStreak();
             } catch (e) {
-                console.error('Fehler beim Laden des Speicherstands:', e);
+                console.warn('Fehler beim Laden des Spielstands:', e);
             }
         }
 
@@ -972,115 +1050,263 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
                 updateUIStats();
             } catch (e) {
-                console.error('Fehler beim Speichern:', e);
+                console.warn('Fehler beim Speichern:', e);
             }
         }
 
-        function updateStreak() {
-            const today = new Date().toISOString().split('T')[0];
-            if (userState.lastActiveDate !== today) {
-                const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-                if (userState.lastActiveDate === yesterday) {
-                    userState.streak += 1;
-                } else {
-                    userState.streak = 1;
+        function updateUIStats() {
+            const cCounter = document.getElementById('nav-country-counter');
+            if (cCounter) cCounter.textContent = `${userState.visitedCountries.length}/${ALL_COUNTRIES_SET.size}`;
+
+            const bCounter = document.getElementById('nav-badge-counter');
+            if (bCounter) bCounter.textContent = userState.unlockedBadges.length;
+
+            const statRead = document.getElementById('stat-read-count');
+            if (statRead) statRead.textContent = userState.readArticles.length;
+
+            const statLiked = document.getElementById('stat-liked-count');
+            if (statLiked) statLiked.textContent = userState.likedArticles.length;
+
+            const statStreak = document.getElementById('stat-streak-count');
+            if (statStreak) statStreak.textContent = userState.streak || 1;
+        }
+
+        /* ==========================================================================
+           3B. AKTIVES LESEZEIT- & WISSENS-XP TRACKING
+           ========================================================================== */
+        let currentVisibleArticleTitle = null;
+        let currentVisibleCardSeconds = 0;
+        let lastUserInteractionTs = Date.now();
+        let activeDrawerArticleTitle = null;
+        let activeDrawerSeconds = 0;
+
+        function registerUserInteraction() {
+            lastUserInteractionTs = Date.now();
+        }
+
+        function detectMatchingWorldIds(title) {
+            const matched = new Set();
+            if (articleWorldContext.has(title)) {
+                matched.add(articleWorldContext.get(title));
+            }
+            const lowerTitle = (title || '').toLowerCase();
+            HISTORICAL_WORLDS.forEach(w => {
+                if (w.starterArticles.some(s => s.toLowerCase() === lowerTitle) ||
+                    w.searchQueries.some(q => lowerTitle.includes(q.toLowerCase()))) {
+                    matched.add(w.id);
                 }
-                userState.lastActiveDate = today;
+            });
+            return Array.from(matched);
+        }
+
+        function awardKnowledgeXp(title, xpAmount, isDeepRead = false) {
+            if (!title || xpAmount <= 0) return;
+
+            if (!userState.articleXpEarned) userState.articleXpEarned = {};
+            const alreadyEarnedForArticle = userState.articleXpEarned[title] || 0;
+            const maxCapForArticle = isDeepRead ? 65 : 15;
+            if (alreadyEarnedForArticle >= maxCapForArticle) return;
+
+            const grant = Math.min(xpAmount, maxCapForArticle - alreadyEarnedForArticle);
+            if (grant <= 0) return;
+
+            userState.articleXpEarned[title] = alreadyEarnedForArticle + grant;
+            userState.totalStudySeconds = (userState.totalStudySeconds || 0) + Math.round(grant * 10);
+
+            if (!userState.readArticles.includes(title)) {
+                userState.readArticles.push(title);
+                checkIfArticleIsCountry(title);
+            }
+
+            const worldIds = detectMatchingWorldIds(title);
+            if (worldIds.length > 0) {
+                if (!userState.topicXp) userState.topicXp = {};
+                if (!userState.topicDiscoveries) userState.topicDiscoveries = {};
+
+                worldIds.forEach(wId => {
+                    const prevXp = userState.topicXp[wId] || 0;
+                    const prevRank = getTopicDepthInfo(prevXp).current.label;
+                    const newXp = prevXp + grant;
+                    userState.topicXp[wId] = newXp;
+                    userState.topicDiscoveries[wId] = Math.max(1, Math.floor(newXp / 15));
+
+                    const newRank = getTopicDepthInfo(newXp).current.label;
+                    if (newRank !== prevRank && newRank !== 'Unentdeckt') {
+                        const worldObj = HISTORICAL_WORLDS.find(w => w.id === wId);
+                        showToast(`Neuer Rang: ${newRank}`, worldObj ? worldObj.title : 'Epoche', 'achievement');
+                    }
+                });
+            }
+
+            saveUserState();
+            checkAchievements();
+        }
+
+        function initActiveReadingTracker() {
+            ['touchstart', 'scroll', 'click', 'keydown', 'wheel'].forEach(evt => {
+                window.addEventListener(evt, registerUserInteraction, { passive: true });
+            });
+
+            const feed = document.getElementById('feed-container');
+            if (feed) {
+                feed.addEventListener('scroll', () => {
+                    registerUserInteraction();
+                    if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - window.innerHeight * 1.8) {
+                        loadMoreFeedCards(4);
+                    }
+                }, { passive: true });
+            }
+
+            setInterval(() => {
+                if (document.hidden) return;
+                if (Date.now() - lastUserInteractionTs > 45000) return;
+
+                if (activeDrawerArticleTitle) {
+                    activeDrawerSeconds++;
+                    if (activeDrawerSeconds >= 3) {
+                        awardKnowledgeXp(activeDrawerArticleTitle, 1.5, true);
+                    }
+                    return;
+                }
+
+                if (currentTab !== 'feed') return;
+                const activeTitle = getCurrentlySnappedArticleTitle();
+                if (!activeTitle) return;
+
+                if (activeTitle !== currentVisibleArticleTitle) {
+                    currentVisibleArticleTitle = activeTitle;
+                    currentVisibleCardSeconds = 0;
+                } else {
+                    currentVisibleCardSeconds++;
+                    if (currentVisibleCardSeconds >= 4) {
+                        awardKnowledgeXp(activeTitle, 1, false);
+                    }
+                }
+            }, 1000);
+        }
+
+        function getCurrentlySnappedArticleTitle() {
+            const feed = document.getElementById('feed-container');
+            if (!feed) return null;
+            const cards = feed.querySelectorAll('.wiki-card[data-title]');
+            const mid = window.innerHeight / 2;
+            for (const card of cards) {
+                const rect = card.getBoundingClientRect();
+                if (rect.top <= mid && rect.bottom >= mid) {
+                    return card.getAttribute('data-title');
+                }
+            }
+            return null;
+        }
+
+        function checkIfArticleIsCountry(title) {
+            if (!title) return null;
+            const normalized = COUNTRY_ALIASES[title.toLowerCase()] || title;
+            if (ALL_COUNTRIES_SET.has(normalized)) {
+                if (!userState.visitedCountries.includes(normalized)) {
+                    userState.visitedCountries.push(normalized);
+                    const contId = COUNTRY_TO_CONTINENT[normalized.toLowerCase()];
+                    const cont = CONTINENTS_DATA.find(c => c.id === contId);
+                    showToast(`Land entdeckt: ${normalized}`, cont ? `${cont.emoji} ${cont.name} (${userState.visitedCountries.length}/${ALL_COUNTRIES_SET.size})` : '', 'country');
+                }
+                return normalized;
+            }
+            return null;
+        }
+
+        function checkAchievements() {
+            let newlyUnlocked = false;
+            ACHIEVEMENTS_LIST.forEach(ach => {
+                if (!userState.unlockedBadges.includes(ach.id)) {
+                    const prog = ach.getProgress(userState);
+                    if (prog >= ach.target) {
+                        userState.unlockedBadges.push(ach.id);
+                        newlyUnlocked = true;
+                        showToast(`${ach.icon} Erfolg: ${ach.title}`, ach.desc, 'achievement');
+                    }
+                }
+            });
+            if (newlyUnlocked) {
                 saveUserState();
+                if (currentTab === 'achievements') renderAchievementsView();
             }
         }
 
         /* ==========================================================================
-           4. WIKIPEDIA API INTEGRATION
+           4. WIKIPEDIA API INTEGRATION (SCHNELLER BATCH-GENERATOR + BILD-GARANTIE)
            ========================================================================== */
-        async function fetchSingleRandomArticle() {
-            if (diveTopic) {
-                if (diveTopic.starterQueue && diveTopic.starterQueue.length > 0) {
-                    const nextStarter = diveTopic.starterQueue.shift();
-                    const art = await fetchArticleByTitle(nextStarter);
-                    if (art && diveTopic.id) {
-                        articleWorldContext.set(art.title, diveTopic.id);
-                    }
-                    return art;
-                }
+        async function fetchSearchBatchWithImages(query, limit = 8, reasonTag = null, worldId = null) {
+            const offset = Math.floor(Math.random() * 35);
+            const url = `https://de.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrnamespace=0&gsrlimit=${limit}&gsroffset=${offset}&prop=pageimages|extracts|description|info&inprop=url&pithumbsize=1080&exintro=1&explaintext=1&exchars=420&format=json&origin=*`;
+            const res = await fetch(url);
+            const data = await res.json();
+            const pages = Object.values(data?.query?.pages || {});
+            const mapped = pages
+                .filter(p => p && p.title && p.extract && p.extract.length > 60)
+                .map(p => {
+                    if (worldId) articleWorldContext.set(p.title, worldId);
+                    return {
+                        title: p.title,
+                        extract: p.extract,
+                        description: p.description || '',
+                        type: 'standard',
+                        originalimage: p.thumbnail?.source ? { source: p.thumbnail.source } : null,
+                        content_urls: { mobile: { page: p.fullurl || `https://de.wikipedia.org/wiki/${encodeURIComponent(p.title)}` } },
+                        _reasonTag: reasonTag
+                    };
+                });
 
-                const q = diveTopic.queries[Math.floor(Math.random() * diveTopic.queries.length)];
-                const offset = Math.floor(Math.random() * 45);
-                const searchUrl = `https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&sroffset=${offset}&srlimit=12&format=json&origin=*`;
-                const res = await fetch(searchUrl);
+            // Artikel mit echten Wikipedia-Fotos nach vorne sortieren
+            mapped.sort((a, b) => (b.originalimage ? 1 : 0) - (a.originalimage ? 1 : 0));
+            return mapped;
+        }
+
+        async function fetchRandomBatchWithImages(limit = 8) {
+            const url = `https://de.wikipedia.org/w/api.php?action=query&generator=random&grnnamespace=0&grnlimit=${limit}&prop=pageimages|extracts|description|info&inprop=url&pithumbsize=1080&exintro=1&explaintext=1&exchars=420&format=json&origin=*`;
+            const res = await fetch(url);
+            const data = await res.json();
+            const pages = Object.values(data?.query?.pages || {});
+            const mapped = pages
+                .filter(p => p && p.title && p.extract && p.extract.length > 60)
+                .map(p => ({
+                    title: p.title,
+                    extract: p.extract,
+                    description: p.description || '',
+                    type: 'standard',
+                    originalimage: p.thumbnail?.source ? { source: p.thumbnail.source } : null,
+                    content_urls: { mobile: { page: p.fullurl || `https://de.wikipedia.org/wiki/${encodeURIComponent(p.title)}` } }
+                }));
+
+            mapped.sort((a, b) => (b.originalimage ? 1 : 0) - (a.originalimage ? 1 : 0));
+            return mapped;
+        }
+
+        async function fetchCommonsFallbackPhoto(keyword) {
+            const cleanKey = (keyword || '').replace(/[^\p{L}\p{N}\s-]/gu, ' ').trim();
+            if (!cleanKey) return null;
+            if (fallbackPhotoCache.has(cleanKey)) return fallbackPhotoCache.get(cleanKey);
+
+            try {
+                const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanKey + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|size&iiurlwidth=1080&format=json&origin=*`;
+                const res = await fetch(url);
                 const data = await res.json();
-                const results = data?.query?.search || [];
-                if (results.length > 0) {
-                    const pick = results[Math.floor(Math.random() * results.length)];
-                    const art = await fetchArticleByTitle(pick.title);
-                    if (art && diveTopic.id) {
-                        articleWorldContext.set(art.title, diveTopic.id);
-                    }
-                    return art;
-                }
-            }
-
-            if (feedCategory === 'countries') {
-                const all = Array.from(ALL_COUNTRIES_SET);
-                const unvisited = all.filter(c => !userState.visitedCountries.includes(c));
-                const pool = unvisited.length > 0 ? unvisited : all;
-                const randomCountry = pool[Math.floor(Math.random() * pool.length)];
-                return await fetchArticleByTitle(randomCountry);
-            }
-
-            if (feedCategory === 'science' || feedCategory === 'history') {
-                const seeds = TOPIC_SEEDS[feedCategory];
-                const seed = seeds[Math.floor(Math.random() * seeds.length)];
-                const offset = Math.floor(Math.random() * 40);
-                const searchUrl = `https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(seed)}&sroffset=${offset}&srlimit=10&format=json&origin=*`;
-                const res = await fetch(searchUrl);
-                const data = await res.json();
-                const results = data?.query?.search || [];
-                if (results.length > 0) {
-                    const pick = results[Math.floor(Math.random() * results.length)];
-                    return await fetchArticleByTitle(pick.title);
-                }
-            }
-
-            const roll = Math.random();
-            if (userState.likedArticles.length > 0 && roll < 0.35) {
-                const likedPick = userState.likedArticles[Math.floor(Math.random() * Math.min(userState.likedArticles.length, 8))];
-                const moreLikeUrl = `https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent('morelike:' + likedPick.title)}&srlimit=8&format=json&origin=*`;
-                const res = await fetch(moreLikeUrl);
-                const data = await res.json();
-                const results = data?.query?.search || [];
-                if (results.length > 0) {
-                    const pick = results[Math.floor(Math.random() * results.length)];
-                    const art = await fetchArticleByTitle(pick.title);
-                    if (art) art._reasonTag = `Ähnlich wie „${likedPick.title}“`;
-                    return art;
-                }
-            }
-
-            if (userState.selectedInterests && userState.selectedInterests.length > 0 && roll < 0.72) {
-                const interestId = userState.selectedInterests[Math.floor(Math.random() * userState.selectedInterests.length)];
-                const interestObj = INTEREST_TOPICS.find(t => t.id === interestId);
-                if (interestObj) {
-                    const seed = interestObj.seeds[Math.floor(Math.random() * interestObj.seeds.length)];
-                    const offset = Math.floor(Math.random() * 35);
-                    const searchUrl = `https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(seed)}&sroffset=${offset}&srlimit=10&format=json&origin=*`;
-                    const res = await fetch(searchUrl);
-                    const data = await res.json();
-                    const results = data?.query?.search || [];
-                    if (results.length > 0) {
-                        const pick = results[Math.floor(Math.random() * results.length)];
-                        const art = await fetchArticleByTitle(pick.title);
-                        if (art) art._reasonTag = `${interestObj.emoji} ${interestObj.label}`;
-                        return art;
+                const pages = Object.values(data?.query?.pages || {});
+                for (const p of pages) {
+                    const info = p.imageinfo?.[0];
+                    const imgUrl = info?.thumburl || info?.url;
+                    if (!imgUrl) continue;
+                    const lower = imgUrl.toLowerCase();
+                    if (lower.includes('logo') || lower.includes('icon') || lower.includes('flag_of_') || lower.includes('coat_of_arms') || lower.includes('map')) continue;
+                    if ((info.width || 800) >= 400) {
+                        fallbackPhotoCache.set(cleanKey, imgUrl);
+                        return imgUrl;
                     }
                 }
+            } catch (e) {
+                // Ignorieren
             }
-
-            const response = await fetch('https://de.wikipedia.org/api/rest_v1/page/random/summary', {
-                headers: { 'Accept': 'application/json' }
-            });
-            if (!response.ok) throw new Error('API Netzwerkfehler');
-            return await response.json();
+            fallbackPhotoCache.set(cleanKey, null);
+            return null;
         }
 
         async function fetchArticleByTitle(title) {
@@ -1091,7 +1317,6 @@
             if (!response.ok) throw new Error(`Artikel "${title}" nicht gefunden`);
             const summary = await response.json();
 
-            // Falls die Summary kein Bild hat, gezielt nach einem Artikelbild in der Media-List suchen
             if (!summary.originalimage?.source && !summary.thumbnail?.source) {
                 try {
                     const mediaRes = await fetch(`https://de.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(title)}`);
@@ -1101,7 +1326,6 @@
                         const validImage = items.find(item => {
                             if (item.type !== 'image' || !item.srcset || item.srcset.length === 0) return false;
                             const src = (item.srcset[0].src || '').toLowerCase();
-                            // Wikipedia-UI-Icons, Logos & winzige Platzhalter ausschließen
                             return !src.includes('commons-logo') &&
                                    !src.includes('wikidata-logo') &&
                                    !src.includes('ambox') &&
@@ -1117,8 +1341,13 @@
                             summary.originalimage = { source: fullUrl };
                         }
                     }
-                } catch (e) {
-                    // Fallback-Poster greift automatisch
+                } catch (e) {}
+            }
+
+            if (!summary.originalimage?.source && !summary.thumbnail?.source && userState.settings?.alwaysImages !== false) {
+                const commonsImg = await fetchCommonsFallbackPhoto(title);
+                if (commonsImg) {
+                    summary.originalimage = { source: commonsImg };
                 }
             }
 
@@ -1138,17 +1367,54 @@
             }
 
             try {
-                let articles = [];
-                if (diveTopic && diveTopic.starterQueue && diveTopic.starterQueue.length > 0) {
-                    for (let i = 0; i < count; i++) {
-                        const art = await fetchSingleRandomArticle().catch(() => null);
-                        if (art) articles.push(art);
+                let candidates = [];
+
+                if (diveTopic) {
+                    if (diveTopic.starterQueue && diveTopic.starterQueue.length > 0) {
+                        const starterBatch = diveTopic.starterQueue.splice(0, count);
+                        const starterResults = await Promise.all(starterBatch.map(t => fetchArticleByTitle(t).catch(() => null)));
+                        starterResults.forEach(art => {
+                            if (art) {
+                                if (diveTopic.id) articleWorldContext.set(art.title, diveTopic.id);
+                                candidates.push(art);
+                            }
+                        });
+                    }
+                    if (candidates.length < count) {
+                        const q = diveTopic.queries[Math.floor(Math.random() * diveTopic.queries.length)];
+                        const searchResults = await fetchSearchBatchWithImages(q, 10, null, diveTopic.id);
+                        candidates.push(...searchResults);
                     }
                 } else {
-                    const promises = Array.from({ length: count }, () =>
-                        fetchSingleRandomArticle().catch(() => null)
-                    );
-                    articles = await Promise.all(promises);
+                    const tasks = [];
+
+                    // 1. Ähnlich wie gelikte Artikel
+                    if (userState.likedArticles.length > 0) {
+                        const likedPick = userState.likedArticles[Math.floor(Math.random() * Math.min(userState.likedArticles.length, 6))];
+                        tasks.push(fetchSearchBatchWithImages(`morelike:${likedPick.title}`, 6, `Ähnlich wie „${likedPick.title}“`));
+                    }
+
+                    // 2. Ausgewählte Interessen
+                    if (userState.selectedInterests && userState.selectedInterests.length > 0) {
+                        const interestId = userState.selectedInterests[Math.floor(Math.random() * userState.selectedInterests.length)];
+                        const interestObj = INTEREST_TOPICS.find(t => t.id === interestId);
+                        if (interestObj) {
+                            const seed = interestObj.seeds[Math.floor(Math.random() * interestObj.seeds.length)];
+                            tasks.push(fetchSearchBatchWithImages(seed, 8, `${interestObj.emoji} ${interestObj.label}`));
+                        }
+                    }
+
+                    // 3. Zufällige Artikel mit Bild-Priorität
+                    tasks.push(fetchRandomBatchWithImages(10));
+
+                    const batches = await Promise.all(tasks);
+                    batches.forEach(b => candidates.push(...b));
+
+                    // Mischen, aber Artikel mit echtem Foto stark bevorzugen
+                    candidates.sort(() => Math.random() - 0.5);
+                    if (userState.settings?.alwaysImages !== false) {
+                        candidates.sort((a, b) => (b.originalimage ? 1 : 0) - (a.originalimage ? 1 : 0));
+                    }
                 }
 
                 if (skeletonEl && skeletonEl.parentNode) {
@@ -1156,16 +1422,25 @@
                 }
 
                 let added = 0;
-                articles.forEach(article => {
-                    if (article && article.title && article.extract && article.type === 'standard') {
-                        if (!loadedArticlesCache.has(article.title)) {
-                            loadedArticlesCache.set(article.title, article);
-                            const card = createArticleCard(article);
-                            container.appendChild(card);
-                            added++;
+                for (const article of candidates) {
+                    if (added >= count) break;
+                    if (!article || !article.title || !article.extract) continue;
+                    if (loadedArticlesCache.has(article.title)) continue;
+
+                    // Falls immer noch kein Bild vorhanden ist und "Immer echte Fotos" aktiv ist, Commons-Foto nachladen
+                    if (!article.originalimage?.source && !article.thumbnail?.source && userState.settings?.alwaysImages !== false) {
+                        const fallbackQuery = diveTopic ? diveTopic.queries[0] : article.title;
+                        const photoUrl = await fetchCommonsFallbackPhoto(fallbackQuery);
+                        if (photoUrl) {
+                            article.originalimage = { source: photoUrl };
                         }
                     }
-                });
+
+                    loadedArticlesCache.set(article.title, article);
+                    const card = createArticleCard(article);
+                    container.appendChild(card);
+                    added++;
+                }
 
                 if (added === 0) {
                     isLoadingBatch = false;
@@ -1184,597 +1459,242 @@
            5. KARTEN-RENDERING (TIKTOK STYLE)
            ========================================================================== */
         function createSkeletonCard() {
-            const div = document.createElement('div');
-            div.className = 'wiki-card bg-zinc-950 p-6 pb-safe flex flex-col justify-end animate-pulse';
+            const div = document.createElement('article');
+            div.className = 'wiki-card bg-zinc-950 p-6 pb-safe';
             div.innerHTML = `
-                <div class="w-32 h-5 bg-zinc-800 rounded-full mb-3"></div>
-                <div class="w-3/4 h-9 bg-zinc-800 rounded-xl mb-3"></div>
-                <div class="space-y-2 mb-6">
-                    <div class="w-full h-4 bg-zinc-800 rounded"></div>
-                    <div class="w-5/6 h-4 bg-zinc-800 rounded"></div>
-                    <div class="w-2/3 h-4 bg-zinc-800 rounded"></div>
+                <div class="w-full max-w-lg mx-auto space-y-3 animate-pulse mb-8">
+                    <div class="h-5 w-28 bg-white/10 rounded-full"></div>
+                    <div class="h-9 w-3/4 bg-white/15 rounded-xl"></div>
+                    <div class="h-4 w-full bg-white/10 rounded"></div>
+                    <div class="h-4 w-5/6 bg-white/10 rounded"></div>
+                    <div class="h-4 w-2/3 bg-white/10 rounded"></div>
+                    <div class="h-11 w-44 bg-white/15 rounded-2xl mt-4"></div>
                 </div>
-                <div class="w-44 h-11 bg-zinc-800 rounded-full"></div>
             `;
             return div;
         }
 
         function createArticleCard(article) {
             const card = document.createElement('article');
-            card.className = 'wiki-card bg-black';
-            card.dataset.title = article.title;
+            card.className = 'wiki-card bg-black select-none';
+            card.setAttribute('data-title', article.title);
 
-            const matchedCountry = matchCountryName(article.title);
-            const continentObj = matchedCountry ? CONTINENTS_DATA.find(c => c.id === COUNTRY_TO_CONTINENT[matchedCountry.toLowerCase()]) : null;
+            const imgSrc = article.originalimage?.source || article.thumbnail?.source || null;
+            const gradIdx = Math.abs(hashString(article.title)) % FALLBACK_GRADIENTS.length;
+            const gradientClass = FALLBACK_GRADIENTS[gradIdx];
 
-            const imgUrl = article.originalimage?.source || article.thumbnail?.source || null;
-            const gradientClass = FALLBACK_GRADIENTS[Math.abs(hashString(article.title)) % FALLBACK_GRADIENTS.length];
-            const fallbackPosterHtml = buildFallbackPoster(article, gradientClass, matchedCountry, continentObj);
+            const matchedCountry = COUNTRY_ALIASES[article.title.toLowerCase()] || (ALL_COUNTRIES_SET.has(article.title) ? article.title : null);
+            const contId = matchedCountry ? COUNTRY_TO_CONTINENT[matchedCountry.toLowerCase()] : null;
+            const continentObj = contId ? CONTINENTS_DATA.find(c => c.id === contId) : null;
 
             const isLiked = userState.likedArticles.some(item => item.title === article.title);
             const wikiUrl = article.content_urls?.mobile?.page || article.content_urls?.desktop?.page || `https://de.wikipedia.org/wiki/${encodeURIComponent(article.title)}`;
 
+            const maxLen = userState.settings?.extractLength === 'short' ? 190 : 350;
             let extractText = article.extract || '';
-            if (extractText.length > 340) {
-                extractText = extractText.substring(0, 337).trim() + '...';
+            if (extractText.length > maxLen) {
+                extractText = extractText.substring(0, maxLen - 3).trim() + '...';
             }
+            const textSizeClass = userState.settings?.fontSize === 'large'
+                ? 'text-base sm:text-lg'
+                : 'text-sm sm:text-[15px]';
 
             let badgeHtml = '';
             if (matchedCountry && continentObj) {
-                badgeHtml = `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 backdrop-blur-md">
-                        <span>${continentObj.emoji}</span>
-                        <span>Land • ${continentObj.name}</span>
-                    </span>
-                `;
+                badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 backdrop-blur-md mb-2.5">${continentObj.emoji} Land · ${continentObj.name}</span>`;
             } else if (diveTopic) {
-                badgeHtml = `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/40 backdrop-blur-md">
-                        <span>🧭</span>
-                        <span>${escapeHtml(diveTopic.title)}</span>
-                    </span>
-                `;
+                badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/40 backdrop-blur-md mb-2.5">🧭 ${escapeHtml(diveTopic.title)}</span>`;
             } else if (article._reasonTag) {
-                badgeHtml = `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/35 backdrop-blur-md">
-                        <span>✨</span>
-                        <span>${escapeHtml(article._reasonTag)}</span>
-                    </span>
-                `;
-            } else {
-                badgeHtml = `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/15 text-zinc-200 border border-white/15 backdrop-blur-md">
-                        <i data-lucide="book-open" class="w-3 h-3 text-cyan-400"></i>
-                        <span>${escapeHtml(article.description || 'Wikipedia Wissen')}</span>
-                    </span>
-                `;
+                badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/35 backdrop-blur-md mb-2.5">${escapeHtml(article._reasonTag)}</span>`;
+            } else if (article.description) {
+                badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 text-zinc-200 backdrop-blur-md mb-2.5 max-w-[85%] truncate">${escapeHtml(article.description)}</span>`;
             }
 
+            const bgLayer = imgSrc
+                ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(article.title)}" loading="lazy" class="w-full h-full object-cover object-center transition-transform duration-700" onerror="this.parentElement.innerHTML = buildFallbackPoster({title: '${escapeAttr(article.title)}', description: '${escapeAttr(article.description || '')}'}, '${gradientClass}', ${matchedCountry ? `'${escapeAttr(matchedCountry)}'` : 'null'}, null)">`
+                : buildFallbackPoster(article, gradientClass, matchedCountry, continentObj);
+
             card.innerHTML = `
-                ${imgUrl ? `
-                    <img src="${imgUrl}" alt="${escapeHtml(article.title)}" loading="lazy"
-                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-                         class="absolute inset-0 w-full h-full object-cover object-center">
-                    <div class="hidden absolute inset-0">${fallbackPosterHtml}</div>
-                ` : `
-                    <div class="absolute inset-0">${fallbackPosterHtml}</div>
-                `}
+                <div class="absolute inset-0 z-0">${bgLayer}</div>
+                <div class="absolute inset-0 z-10 card-gradient-overlay pointer-events-none"></div>
 
-                <div class="card-gradient-overlay absolute inset-0 pointer-events-none"></div>
-
-                <div class="double-tap-heart hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-                    <i data-lucide="heart" class="w-24 h-24 text-pink-500 fill-pink-500 drop-shadow-2xl"></i>
+                <!-- Doppeltipp-Herz Overlay -->
+                <div class="double-tap-heart hidden absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
+                    <div class="text-7xl drop-shadow-2xl">❤️</div>
                 </div>
 
-                <div class="relative z-10 w-full max-w-lg mx-auto px-4 pb-safe flex items-end justify-between gap-3">
+                <!-- Vordergrund-Inhalt -->
+                <div class="relative z-20 w-full max-w-lg mx-auto px-4 pb-safe flex items-end justify-between gap-3">
+                    <!-- Linke Spalte: Titel, Beschreibung & Lese-Button -->
                     <div class="flex-1 min-w-0 pb-2">
-                        <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
-                            ${badgeHtml}
-                        </div>
+                        ${badgeHtml}
 
                         <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight mb-2.5 drop-shadow">
                             ${escapeHtml(article.title)}
                         </h2>
 
-                        <p class="text-sm sm:text-[15px] text-zinc-200/95 leading-relaxed mb-4 line-clamp-5 drop-shadow-sm">
+                        <p class="${textSizeClass} text-zinc-200/95 leading-relaxed mb-4 line-clamp-5 drop-shadow-sm">
                             ${escapeHtml(extractText)}
                         </p>
 
                         <div class="flex items-center gap-2.5">
-                            <button onclick="openArticleDrawer('${escapeAttr(article.title)}')" class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-black font-extrabold text-xs sm:text-sm px-4 py-3 rounded-full shadow-lg transition active:scale-95">
-                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                            <button onclick="openArticleDrawer('${escapeAttr(article.title)}')" class="bg-white hover:bg-zinc-200 text-black font-extrabold text-xs sm:text-sm px-4 py-3 rounded-2xl inline-flex items-center gap-2 shadow-xl transition active:scale-95">
+                                <i data-lucide="book-open" class="w-4 h-4"></i>
                                 <span>Ganzen Artikel lesen</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="flex flex-col items-center gap-5 pb-3 shrink-0">
-                        <button onclick="toggleLikeArticle('${escapeAttr(article.title)}', this)" class="group flex flex-col items-center gap-1 focus:outline-none">
-                            <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center transition transform active:scale-75 group-hover:bg-white/15">
-                                <i data-lucide="heart" class="like-icon w-6 h-6 transition-colors ${isLiked ? 'text-pink-500 fill-pink-500' : 'text-white'}"></i>
+                    <!-- Rechte Aktionsleiste (TikTok-Buttons) -->
+                    <div class="flex flex-col items-center gap-4 pb-3 shrink-0">
+                        <button onclick="toggleLikeArticle('${escapeAttr(article.title)}', this)" class="like-btn flex flex-col items-center gap-1 group">
+                            <div class="w-12 h-12 rounded-full bg-black/55 border border-white/15 backdrop-blur-md flex items-center justify-center transition transform group-active:scale-90 ${isLiked ? 'text-pink-500 border-pink-500/40 bg-pink-500/15' : 'text-white'}">
+                                <i data-lucide="heart" class="w-6 h-6 ${isLiked ? 'fill-pink-500 text-pink-500' : ''}"></i>
                             </div>
-                            <span class="like-label text-[11px] font-bold text-zinc-200 drop-shadow">${isLiked ? 'Gemerkt' : 'Merken'}</span>
+                            <span class="text-[10px] font-bold text-zinc-200 drop-shadow">${isLiked ? 'Gemerkt' : 'Merken'}</span>
                         </button>
 
-                        <button onclick="shareArticle('${escapeAttr(article.title)}', '${escapeAttr(wikiUrl)}')" class="group flex flex-col items-center gap-1 focus:outline-none">
-                            <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center transition transform active:scale-75 group-hover:bg-white/15">
-                                <i data-lucide="share-2" class="w-5 h-5 text-white"></i>
+                        <button onclick="startTopicDive('${escapeAttr(article.title)}', '${escapeAttr(article.title)}', ['${escapeAttr(article.title)}'], ['morelike:${escapeAttr(article.title)}'])" class="flex flex-col items-center gap-1 group" title="Mehr wie diesen Artikel entdecken">
+                            <div class="w-12 h-12 rounded-full bg-black/55 border border-white/15 backdrop-blur-md flex items-center justify-center text-amber-300 transition transform group-active:scale-90">
+                                <i data-lucide="compass" class="w-6 h-6"></i>
                             </div>
-                            <span class="text-[11px] font-bold text-zinc-200 drop-shadow">Teilen</span>
+                            <span class="text-[10px] font-bold text-zinc-200 drop-shadow">Vertiefen</span>
                         </button>
 
-                        <button onclick="startCustomDiveByTerm('${escapeAttr(article.title)}')" class="group flex flex-col items-center gap-1 focus:outline-none" title="Mehr zu diesem Thema entdecken">
-                            <div class="w-12 h-12 rounded-full bg-black/45 backdrop-blur-md border border-amber-400/30 flex items-center justify-center transition transform active:scale-75 group-hover:bg-amber-500/20">
-                                <i data-lucide="compass" class="w-5 h-5 text-amber-300"></i>
+                        <button onclick="shareArticle('${escapeAttr(article.title)}', '${escapeAttr(wikiUrl)}')" class="flex flex-col items-center gap-1 group">
+                            <div class="w-12 h-12 rounded-full bg-black/55 border border-white/15 backdrop-blur-md flex items-center justify-center text-white transition transform group-active:scale-90">
+                                <i data-lucide="share-2" class="w-5 h-5"></i>
                             </div>
-                            <span class="text-[11px] font-bold text-amber-200 drop-shadow">Ähnlich</span>
+                            <span class="text-[10px] font-bold text-zinc-200 drop-shadow">Teilen</span>
                         </button>
                     </div>
                 </div>
             `;
 
+            // Doppeltipp zum Liken
             let lastTap = 0;
             card.addEventListener('touchend', (e) => {
-                if (e.target.closest('button')) return;
+                if (e.target.closest('button') || e.target.closest('a')) return;
                 const now = Date.now();
                 if (now - lastTap < 300) {
-                    triggerDoubleTapLike(card, article.title);
+                    const heartEl = card.querySelector('.double-tap-heart');
+                    if (heartEl) {
+                        heartEl.classList.remove('hidden');
+                        heartEl.firstElementChild.classList.remove('animate-heart-pop');
+                        void heartEl.firstElementChild.offsetWidth;
+                        heartEl.firstElementChild.classList.add('animate-heart-pop');
+                        setTimeout(() => heartEl.classList.add('hidden'), 850);
+                    }
+                    if (!userState.likedArticles.some(item => item.title === article.title)) {
+                        const btn = card.querySelector('.like-btn');
+                        toggleLikeArticle(article.title, btn);
+                    }
                 }
                 lastTap = now;
             });
-            card.addEventListener('dblclick', (e) => {
-                if (e.target.closest('button')) return;
-                triggerDoubleTapLike(card, article.title);
-            });
 
-            cardObserver.observe(card);
             return card;
         }
 
-        function triggerDoubleTapLike(card, title) {
-            const heartOverlay = card.querySelector('.double-tap-heart');
-            if (heartOverlay) {
-                heartOverlay.classList.remove('hidden', 'animate-heart-pop');
-                void heartOverlay.offsetWidth;
-                heartOverlay.classList.add('animate-heart-pop');
-                setTimeout(() => heartOverlay.classList.add('hidden'), 850);
+        function toggleLikeArticle(title, btnEl) {
+            const idx = userState.likedArticles.findIndex(item => item.title === title);
+            const cached = loadedArticlesCache.get(title);
+            let nowLiked = false;
+
+            if (idx >= 0) {
+                userState.likedArticles.splice(idx, 1);
+                nowLiked = false;
+            } else {
+                userState.likedArticles.unshift({
+                    title,
+                    extract: cached?.extract || '',
+                    savedAt: Date.now()
+                });
+                nowLiked = true;
+                awardKnowledgeXp(title, 4, false);
+                showToast('❤️ Zur Merkliste hinzugefügt', 'Feed lernt deine Interessen', 'info');
             }
 
-            const isAlreadyLiked = userState.likedArticles.some(a => a.title === title);
-            if (!isAlreadyLiked) {
-                const btn = card.querySelector('.like-icon')?.closest('button');
-                toggleLikeArticle(title, btn);
-            }
-        }
-
-        /* ==========================================================================
-           6. SCROLL-TRACKING, AKTIVE LESEZEIT-ERKENNUNG & ERFOLGE-LOGIK
-           ========================================================================== */
-        const cardObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
-                    const card = entry.target;
-                    const title = card.dataset.title;
-                    if (title) {
-                        markArticleAsRead(title);
-                        if (activeReadingSession.mode !== 'drawer') {
-                            startReadingSession(title, 'card');
-                        }
-                    }
-
-                    const container = document.getElementById('feed-container');
-                    const cards = Array.from(container.children);
-                    const currentIndex = cards.indexOf(card);
-                    if (!isSingleCountryMode && currentIndex >= cards.length - 3) {
-                        loadMoreFeedCards(4);
-                    }
-                }
-            });
-        }, { threshold: 0.65 });
-
-        function startReadingSession(title, mode) {
-            const now = Date.now();
-            activeReadingSession = {
-                title,
-                mode,
-                startedAt: now,
-                lastInteractionAt: now,
-                drawerScrollDepth: mode === 'drawer' ? 0.1 : 0
-            };
-        }
-
-        function stopReadingSession() {
-            activeReadingSession.title = null;
-            activeReadingSession.mode = null;
-        }
-
-        function registerUserActivity() {
-            if (activeReadingSession.title) {
-                activeReadingSession.lastInteractionAt = Date.now();
-            }
-        }
-
-        function getMatchingWorldIdsForArticle(title) {
-            const matchedWorldIds = new Set();
-            if (articleWorldContext.has(title)) {
-                matchedWorldIds.add(articleWorldContext.get(title));
-            }
-            const lowerTitle = title.toLowerCase();
-            HISTORICAL_WORLDS.forEach(w => {
-                const isStarter = w.starterArticles.some(s => s.toLowerCase() === lowerTitle);
-                const matchesQuery = w.searchQueries.some(q => lowerTitle.includes(q.toLowerCase()));
-                if (isStarter || matchesQuery) {
-                    matchedWorldIds.add(w.id);
-                }
-            });
-            return Array.from(matchedWorldIds);
-        }
-
-        function awardTopicStudyXp(title, xpGain, maxCapForArticle) {
-            if (!title || xpGain <= 0) return;
-
-            const worldIds = getMatchingWorldIdsForArticle(title);
-            if (worldIds.length === 0) return;
-
-            const alreadyEarned = userState.articleXpEarned[title] || 0;
-            if (alreadyEarned >= maxCapForArticle) return;
-
-            const actualGain = Math.min(xpGain, maxCapForArticle - alreadyEarned);
-            if (actualGain <= 0) return;
-
-            userState.articleXpEarned[title] = alreadyEarned + actualGain;
-
-            let leveledUpToast = null;
-
-            worldIds.forEach(wId => {
-                const prevXp = userState.topicXp[wId] || 0;
-                const newXp = prevXp + actualGain;
-                userState.topicXp[wId] = newXp;
-
-                const prevDepth = getTopicDepthInfo(prevXp).current;
-                const newDepth = getTopicDepthInfo(newXp).current;
-                if (newDepth.label !== prevDepth.label) {
-                    const worldObj = HISTORICAL_WORLDS.find(w => w.id === wId);
-                    leveledUpToast = {
-                        title: `${worldObj ? worldObj.emoji : '🧭'} Neuer Rang erreicht!`,
-                        subtitle: `${worldObj ? worldObj.title : 'Thema'}: Jetzt ${newDepth.label}`
-                    };
-                }
-            });
-
-            checkAndUnlockAchievements();
             saveUserState();
+            checkAchievements();
 
-            if (leveledUpToast) {
-                showToast(leveledUpToast.title, leveledUpToast.subtitle, 'achievement');
+            if (btnEl) {
+                const iconBox = btnEl.querySelector('div');
+                const label = btnEl.querySelector('span');
+                if (iconBox) {
+                    iconBox.className = `w-12 h-12 rounded-full bg-black/55 border backdrop-blur-md flex items-center justify-center transition transform group-active:scale-90 ${nowLiked ? 'text-pink-500 border-pink-500/40 bg-pink-500/15' : 'text-white border-white/15'}`;
+                    iconBox.innerHTML = `<i data-lucide="heart" class="w-6 h-6 ${nowLiked ? 'fill-pink-500 text-pink-500' : ''}"></i>`;
+                    lucide.createIcons();
+                }
+                if (label) label.textContent = nowLiked ? 'Gemerkt' : 'Merken';
             }
         }
 
-        function initActiveReadingTracker() {
-            if (readingTickInterval) clearInterval(readingTickInterval);
-
-            ['touchstart', 'touchmove', 'wheel', 'scroll', 'keydown', 'click'].forEach(evt => {
-                window.addEventListener(evt, registerUserActivity, { passive: true });
-            });
-
-            document.addEventListener('visibilitychange', () => {
-                if (document.hidden) {
-                    stopReadingSession();
-                } else {
-                    registerUserActivity();
-                }
-            });
-
-            readingTickInterval = setInterval(() => {
-                if (document.hidden || !activeReadingSession.title) return;
-
-                const now = Date.now();
-                const dwellSeconds = (now - activeReadingSession.startedAt) / 1000;
-                const idleSeconds = (now - activeReadingSession.lastInteractionAt) / 1000;
-
-                if (idleSeconds > 45) return;
-
-                if (activeReadingSession.mode === 'card') {
-                    if (dwellSeconds >= 4) {
-                        userState.totalStudySeconds = (userState.totalStudySeconds || 0) + 1;
-                        awardTopicStudyXp(activeReadingSession.title, 0.12, 3);
-                    }
-                } else if (activeReadingSession.mode === 'drawer') {
-                    if (dwellSeconds >= 3) {
-                        userState.totalStudySeconds = (userState.totalStudySeconds || 0) + 1;
-                        const depthBonus = activeReadingSession.drawerScrollDepth > 0.35 ? 0.25 : 0.16;
-                        awardTopicStudyXp(activeReadingSession.title, depthBonus, 35);
-                    }
-                }
-            }, 1000);
+        async function shareArticle(title, url) {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: `WikiTok: ${title}`,
+                        text: `Schau dir diesen spannenden Wikipedia-Artikel an: ${title}`,
+                        url
+                    });
+                    return;
+                } catch (e) {}
+            }
+            copyToClipboard(url);
+            showToast('🔗 Link kopiert!', url, 'info');
         }
 
-        function markArticleAsRead(title) {
-            let stateChanged = false;
-            const isNewArticle = !userState.readArticles.includes(title);
-
-            if (isNewArticle) {
-                userState.readArticles.push(title);
-                stateChanged = true;
+        function copyToClipboard(text) {
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
             }
-
-            const canonicalCountry = matchCountryName(title);
-            if (canonicalCountry && !userState.visitedCountries.includes(canonicalCountry)) {
-                userState.visitedCountries.push(canonicalCountry);
-                stateChanged = true;
-
-                const contId = COUNTRY_TO_CONTINENT[canonicalCountry.toLowerCase()];
-                const contObj = CONTINENTS_DATA.find(c => c.id === contId);
-                showToast(
-                    `${contObj ? contObj.emoji : '🌍'} ${canonicalCountry} entdeckt`,
-                    `${contObj ? contObj.name : 'Weltreise'} • Fortschritt gespeichert`,
-                    'country'
-                );
-            }
-
-            if (stateChanged) {
-                checkAndUnlockAchievements();
-                saveUserState();
-            }
-        }
-
-        function matchCountryName(title) {
-            if (!title) return null;
-            const lower = title.trim().toLowerCase();
-            if (COUNTRY_TO_CONTINENT[lower]) {
-                for (const c of ALL_COUNTRIES_SET) {
-                    if (c.toLowerCase() === lower) return c;
-                }
-            }
-            if (COUNTRY_ALIASES[lower]) {
-                return COUNTRY_ALIASES[lower];
-            }
-            return null;
-        }
-
-        function checkAndUnlockAchievements() {
-            ACHIEVEMENTS_LIST.forEach(ach => {
-                if (!userState.unlockedBadges.includes(ach.id)) {
-                    const current = ach.getProgress(userState);
-                    if (current >= ach.target) {
-                        userState.unlockedBadges.push(ach.id);
-                        showToast(
-                            `🏆 Erfolg freigeschaltet!`,
-                            `${ach.icon} ${ach.title} – ${ach.desc}`,
-                            'achievement'
-                        );
-                    }
-                }
-            });
         }
 
         /* ==========================================================================
-           7. TAB-NAVIGATION, THEMENWELTEN & LÄNDER-CHALLENGE INTERAKTIONEN
+           6. TAB-NAVIGATION & EINTAUCHEN-MODUS
            ========================================================================== */
         function switchTab(tabName) {
             currentTab = tabName;
 
-            document.getElementById('view-feed').classList.toggle('hidden', tabName !== 'feed');
-            document.getElementById('view-topics').classList.toggle('hidden', tabName !== 'topics');
-            document.getElementById('view-countries').classList.toggle('hidden', tabName !== 'countries');
-            document.getElementById('view-achievements').classList.toggle('hidden', tabName !== 'achievements');
+            ['feed', 'topics', 'countries', 'achievements'].forEach(t => {
+                const viewEl = document.getElementById(`view-${t}`);
+                const btnEl = document.getElementById(`tab-btn-${t}`);
+                if (!viewEl || !btnEl) return;
 
-            const tabs = ['feed', 'topics', 'countries', 'achievements'];
-            tabs.forEach(t => {
-                const btn = document.getElementById(`tab-btn-${t}`);
-                if (!btn) return;
                 if (t === tabName) {
-                    btn.classList.add('bg-white', 'text-black', 'shadow');
-                    btn.classList.remove('text-zinc-300');
+                    viewEl.classList.remove('hidden');
+                    btnEl.className = 'tab-btn px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all bg-white text-black shadow shrink-0 flex items-center gap-1';
                 } else {
-                    btn.classList.remove('bg-white', 'text-black', 'shadow');
-                    btn.classList.add('text-zinc-300');
+                    viewEl.classList.add('hidden');
+                    btnEl.className = 'tab-btn px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1 shrink-0';
                 }
             });
 
-            if (tabName === 'topics') {
-                renderTopicsView();
-            } else if (tabName === 'countries') {
-                renderCountriesView();
-            } else if (tabName === 'achievements') {
-                renderAchievementsView();
-            }
+            if (tabName === 'topics') renderTopicsView();
+            if (tabName === 'countries') renderCountriesView();
+            if (tabName === 'achievements') renderAchievementsView();
         }
 
-        function renderTopicsView() {
-            const listEl = document.getElementById('topics-worlds-list');
-            const totalBadge = document.getElementById('topics-total-explored-badge');
-
-            const totalTopicXp = Object.values(userState.topicXp || {}).reduce((a, b) => a + b, 0);
-            if (totalBadge) {
-                totalBadge.textContent = `${formatStudyTimeFromXp(totalTopicXp)} Lesezeit`;
-            }
-
-            listEl.innerHTML = '';
-
-            HISTORICAL_WORLDS.forEach(world => {
-                const xp = userState.topicXp[world.id] || 0;
-                const { current: depthStage, next: nextStage, progressPct } = getTopicDepthInfo(xp);
-                const studyTimeLabel = formatStudyTimeFromXp(xp);
-
-                const card = document.createElement('div');
-                card.className = 'bg-zinc-900/90 border border-white/10 rounded-3xl p-4 shadow-lg';
-
-                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-3 mb-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-400/20 flex items-center justify-center text-2xl shrink-0">
-                                ${world.emoji}
-                            </div>
-                            <div class="min-w-0">
-                                <h3 class="font-extrabold text-base text-white truncate">${escapeHtml(world.title)}</h3>
-                                <span class="text-[11px] font-medium text-zinc-400">${escapeHtml(world.era)}</span>
-                            </div>
-                        </div>
-                        <div class="flex flex-col items-end shrink-0">
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${depthStage.badgeClass}">
-                                ${depthStage.label}
-                            </span>
-                            <span class="text-[10px] text-zinc-400 mt-1">
-                                ${xp > 0 ? `${studyTimeLabel} gelesen` : 'Noch ungelesen'}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="flex justify-between text-[10px] text-zinc-400 mb-1">
-                            <span>${Math.floor(xp)} Wissens-XP</span>
-                            <span>${nextStage ? `Nächster Rang: ${nextStage.label} (${nextStage.min} XP)` : 'Höchster Rang erreicht'}</span>
-                        </div>
-                        <div class="w-full h-1.5 bg-black/70 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-500" style="width: ${progressPct}%"></div>
-                        </div>
-                    </div>
-
-                    <p class="text-xs text-zinc-300 leading-relaxed mb-3.5">
-                        ${escapeHtml(world.desc)}
-                    </p>
-
-                    <div class="mb-3.5">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">
-                            Einstiegspunkte & Schlüsselkapitel
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${world.starterArticles.map(artTitle => {
-                                const earned = userState.articleXpEarned[artTitle] || 0;
-                                const isDeepRead = earned >= 5;
-                                const isSeen = userState.readArticles.includes(artTitle);
-                                return `
-                                    <button onclick="openTopicStarterArticle('${escapeAttr(world.id)}', '${escapeAttr(artTitle)}')"
-                                        class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 flex items-center gap-1.5 ${
-                                            isDeepRead
-                                                ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40'
-                                                : isSeen
-                                                    ? 'bg-zinc-800 text-zinc-200 border border-amber-400/20'
-                                                    : 'bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-white/5'
-                                        }">
-                                        <span class="text-[10px] ${isDeepRead ? 'text-amber-300' : 'text-zinc-500'}">${isDeepRead ? '★' : isSeen ? '•' : '→'}</span>
-                                        <span>${escapeHtml(artTitle)}</span>
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-
-                    <div class="flex gap-2 pt-2 border-t border-white/5">
-                        <button onclick="startWorldDive('${escapeAttr(world.id)}', false)"
-                            class="flex-1 bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition active:scale-95">
-                            <i data-lucide="compass" class="w-3.5 h-3.5"></i>
-                            <span>In Thema eintauchen</span>
-                        </button>
-                        <button onclick="startWorldDive('${escapeAttr(world.id)}', true)"
-                            class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs py-2.5 px-3 rounded-xl border border-white/10 flex items-center justify-center gap-1.5 transition active:scale-95"
-                            title="Direkt tief ins Zufalls-Kaninchenbau-Netz starten">
-                            <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-300"></i>
-                            <span>Überrasch mich</span>
-                        </button>
-                    </div>
-                `;
-
-                listEl.appendChild(card);
-            });
-
-            lucide.createIcons();
-        }
-
-        function startWorldDive(worldId, skipStarters = false) {
-            const world = HISTORICAL_WORLDS.find(w => w.id === worldId);
-            if (!world) return;
-
-            const unreadStarters = skipStarters
-                ? []
-                : world.starterArticles.filter(t => !userState.readArticles.includes(t));
-
-            diveTopic = {
-                id: world.id,
-                title: `${world.emoji} ${world.title}`,
-                queries: world.searchQueries,
-                starterQueue: [...unreadStarters]
-            };
-
-            activateDiveFeedUI();
-        }
-
-        function openTopicStarterArticle(worldId, articleTitle) {
-            const world = HISTORICAL_WORLDS.find(w => w.id === worldId);
-            if (!world) return;
-
-            const remainingStarters = world.starterArticles.filter(
-                t => t !== articleTitle && !userState.readArticles.includes(t)
-            );
-
-            diveTopic = {
-                id: world.id,
-                title: `${world.emoji} ${world.title}`,
-                queries: world.searchQueries,
-                starterQueue: [articleTitle, ...remainingStarters]
-            };
-
-            activateDiveFeedUI();
-        }
-
-        function startCustomTopicDive() {
-            const input = document.getElementById('custom-topic-input');
-            const term = (input?.value || '').trim();
-            if (!term) return;
-            input.value = '';
-            startCustomDiveByTerm(term);
-        }
-
-        function startCustomDiveByTerm(term) {
-            diveTopic = {
-                id: null,
-                title: `🧭 ${term}`,
-                queries: [term],
-                starterQueue: [term]
-            };
-            closeDiveModal();
-            activateDiveFeedUI();
-        }
-
-        function activateDiveFeedUI() {
-            isSingleCountryMode = false;
-            document.getElementById('single-country-banner').classList.add('hidden');
-
-            const pill = document.getElementById('active-filter-pill');
-            const label = document.getElementById('active-filter-label');
-            label.textContent = diveTopic.title;
-            pill.classList.remove('hidden');
-
-            switchTab('feed');
-            loadedArticlesCache.clear();
-            const container = document.getElementById('feed-container');
-            container.innerHTML = '';
-            loadMoreFeedCards(4);
-        }
-
-        function resetFeedFocus() {
-            diveTopic = null;
-            feedCategory = 'random';
-            document.getElementById('active-filter-pill').classList.add('hidden');
-            loadedArticlesCache.clear();
-            const container = document.getElementById('feed-container');
-            container.innerHTML = '';
-            loadMoreFeedCards(4);
-        }
-
-        /* -------------------- EINTAUCHEN MODAL & ONBOARDING -------------------- */
         function openDiveModal() {
-            const modal = document.getElementById('dive-modal');
             const list = document.getElementById('dive-presets-list');
-            list.innerHTML = HISTORICAL_WORLDS.map(w => `
-                <button onclick="closeDiveModal(); startWorldDive('${escapeAttr(w.id)}', false)"
-                    class="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 border border-white/10 text-left transition active:scale-95">
-                    <span class="text-lg shrink-0">${w.emoji}</span>
-                    <span class="text-xs font-bold text-zinc-100 truncate">${escapeHtml(w.title)}</span>
-                </button>
-            `).join('');
-            modal.classList.remove('hidden');
+            if (list) {
+                list.innerHTML = HISTORICAL_WORLDS.map(w => `
+                    <button onclick="diveIntoWorld('${w.id}')" class="text-left bg-zinc-800/80 hover:bg-zinc-700 border border-white/10 rounded-2xl p-3 transition active:scale-95">
+                        <div class="text-lg mb-0.5">${w.emoji}</div>
+                        <div class="text-xs font-extrabold text-white truncate">${escapeHtml(w.title)}</div>
+                        <div class="text-[10px] text-zinc-400 truncate">${escapeHtml(w.era)}</div>
+                    </button>
+                `).join('');
+            }
+            document.getElementById('dive-modal').classList.remove('hidden');
         }
 
         function closeDiveModal(e) {
@@ -1784,12 +1704,324 @@
 
         function startDiveFromModalInput() {
             const input = document.getElementById('dive-modal-input');
-            const term = (input?.value || '').trim();
-            if (!term) return;
+            const val = (input?.value || '').trim();
+            if (!val) return;
             input.value = '';
-            startCustomDiveByTerm(term);
+            closeDiveModal();
+            startTopicDive(null, val, [], [val]);
         }
 
+        function startCustomTopicDive() {
+            const input = document.getElementById('custom-topic-input');
+            const val = (input?.value || '').trim();
+            if (!val) return;
+            input.value = '';
+            startTopicDive(null, val, [], [val]);
+        }
+
+        function diveIntoWorld(worldId, shuffleStarters = false) {
+            const w = HISTORICAL_WORLDS.find(item => item.id === worldId);
+            if (!w) return;
+            closeDiveModal();
+            const starters = [...w.starterArticles];
+            if (shuffleStarters) starters.sort(() => Math.random() - 0.5);
+            startTopicDive(w.id, w.title, starters, w.searchQueries);
+        }
+
+        function startTopicDive(worldId, title, starterArticles = [], queries = []) {
+            isSingleCountryMode = false;
+            document.getElementById('single-country-banner')?.classList.add('hidden');
+
+            diveTopic = {
+                id: worldId,
+                title,
+                starterQueue: [...starterArticles],
+                queries: queries.length > 0 ? queries : [title]
+            };
+
+            const pill = document.getElementById('active-filter-pill');
+            const label = document.getElementById('active-filter-label');
+            if (pill && label) {
+                label.textContent = `🧭 ${title}`;
+                pill.classList.remove('hidden');
+            }
+
+            switchTab('feed');
+            loadedArticlesCache.clear();
+            const container = document.getElementById('feed-container');
+            container.innerHTML = '';
+            loadMoreFeedCards(5);
+            showToast(`🧭 Fokus: ${title}`, 'Du tauchst jetzt tief in dieses Thema ein', 'info');
+        }
+
+        function resetFeedFocus() {
+            diveTopic = null;
+            document.getElementById('active-filter-pill')?.classList.add('hidden');
+            loadedArticlesCache.clear();
+            const container = document.getElementById('feed-container');
+            container.innerHTML = '';
+            loadMoreFeedCards(5);
+            showToast('✨ Für-Dich-Feed', 'Zurück im personalisierten Hauptfeed', 'info');
+        }
+
+        /* ==========================================================================
+           7. HISTORISCHE THEMENWELTEN RENDERING
+           ========================================================================== */
+        function renderTopicsView() {
+            const totalXp = Object.values(userState.topicXp || {}).reduce((a, b) => a + b, 0);
+            const badge = document.getElementById('topics-total-explored-badge');
+            if (badge) badge.textContent = `${formatStudyTimeFromXp(totalXp)} Lesezeit`;
+
+            const list = document.getElementById('topics-worlds-list');
+            if (!list) return;
+
+            list.innerHTML = HISTORICAL_WORLDS.map(w => {
+                const xp = Math.floor((userState.topicXp || {})[w.id] || 0);
+                const depth = getTopicDepthInfo(xp);
+                const studyTime = formatStudyTimeFromXp(xp);
+
+                return `
+                    <div class="bg-zinc-900/90 border border-white/10 rounded-3xl p-4 shadow-lg">
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-2xl shrink-0">
+                                    ${w.emoji}
+                                </div>
+                                <div>
+                                    <h3 class="font-extrabold text-base text-white leading-tight">${escapeHtml(w.title)}</h3>
+                                    <span class="text-[11px] text-zinc-400">${escapeHtml(w.era)}</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 ${depth.current.badgeClass}">
+                                ${depth.current.label}
+                            </span>
+                        </div>
+
+                        <p class="text-xs text-zinc-300 leading-relaxed mb-3">${escapeHtml(w.desc)}</p>
+
+                        <!-- Langzeit-Fortschritt zum nächsten Rang -->
+                        <div class="bg-black/45 border border-white/5 rounded-2xl p-2.5 mb-3">
+                            <div class="flex items-center justify-between text-[11px] mb-1.5">
+                                <span class="text-zinc-400">Studienzeit: <strong class="text-zinc-200">${studyTime}</strong> (${xp} XP)</span>
+                                <span class="text-amber-300 font-semibold">${depth.next ? `Nächster Rang: ${depth.next.label}` : 'Höchster Rang erreicht!'}</span>
+                            </div>
+                            <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500" style="width: ${depth.progressPct}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Einstiegspunkte -->
+                        <div class="mb-3">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Einstiegspunkte zum Loslesen</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${w.starterArticles.map(art => {
+                                    const read = userState.readArticles.includes(art);
+                                    return `
+                                        <button onclick="openSpecificArticleInFeed('${escapeAttr(art)}', '${w.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition active:scale-95 ${read ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/30' : 'bg-zinc-800 text-zinc-200 border-white/10 hover:bg-zinc-700'}">
+                                            ${read ? '✓ ' : ''}${escapeHtml(art)}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button onclick="diveIntoWorld('${w.id}', false)" class="flex-1 bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs py-2.5 px-3 rounded-xl transition active:scale-95">
+                                🧭 In Thema eintauchen
+                            </button>
+                            <button onclick="diveIntoWorld('${w.id}', true)" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs py-2.5 px-3 rounded-xl border border-white/10 transition active:scale-95" title="Zufälliger Einstieg">
+                                🎲 Überrasch mich
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ==========================================================================
+           8. LÄNDER-CHALLENGE RENDERING
+           ========================================================================== */
+        function renderCountriesView() {
+            const totalVisited = userState.visitedCountries.length;
+            const totalAll = ALL_COUNTRIES_SET.size;
+            const pct = Math.round((totalVisited / totalAll) * 100);
+
+            const badge = document.getElementById('total-countries-badge');
+            if (badge) badge.textContent = `${totalVisited} / ${totalAll} Länder`;
+
+            const bar = document.getElementById('total-countries-bar');
+            if (bar) bar.style.width = `${pct}%`;
+
+            const query = (document.getElementById('country-search-input')?.value || '').trim().toLowerCase();
+            const container = document.getElementById('continents-list');
+            if (!container) return;
+
+            container.innerHTML = CONTINENTS_DATA.map(cont => {
+                const filteredCountries = query
+                    ? cont.countries.filter(c => c.toLowerCase().includes(query))
+                    : cont.countries;
+
+                if (filteredCountries.length === 0) return '';
+
+                const visitedInCont = cont.countries.filter(c => userState.visitedCountries.includes(c)).length;
+                const contPct = Math.round((visitedInCont / cont.countries.length) * 100);
+
+                return `
+                    <div class="bg-zinc-900/90 border border-white/10 rounded-3xl p-4 shadow-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">${cont.emoji}</span>
+                                <h3 class="font-extrabold text-base text-white">${escapeHtml(cont.name)}</h3>
+                            </div>
+                            <span class="text-xs font-extrabold ${visitedInCont === cont.countries.length ? 'text-emerald-400' : 'text-cyan-300'}">
+                                ${visitedInCont} / ${cont.countries.length}
+                            </span>
+                        </div>
+                        <div class="w-full h-2 bg-black/60 rounded-full overflow-hidden mb-3">
+                            <div class="h-full bg-gradient-to-r ${cont.color} transition-all duration-500" style="width: ${contPct}%"></div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${filteredCountries.map(country => {
+                                const visited = userState.visitedCountries.includes(country);
+                                return `
+                                    <button onclick="openSpecificArticleInFeed('${escapeAttr(country)}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition active:scale-95 ${visited ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40' : 'bg-zinc-800/90 text-zinc-300 border-white/10 hover:bg-zinc-700'}">
+                                        ${visited ? '✓ ' : ''}${escapeHtml(country)}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openRandomUnvisitedCountry() {
+            const unvisited = Array.from(ALL_COUNTRIES_SET).filter(c => !userState.visitedCountries.includes(c));
+            const pool = unvisited.length > 0 ? unvisited : Array.from(ALL_COUNTRIES_SET);
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            openSpecificArticleInFeed(pick);
+        }
+
+        async function openSpecificArticleInFeed(title, worldId = null) {
+            const container = document.getElementById('feed-container');
+            if (!isSingleCountryMode) {
+                savedFeedHTML = container.innerHTML;
+                savedFeedScrollTop = container.scrollTop;
+            }
+            isSingleCountryMode = true;
+            if (worldId) articleWorldContext.set(title, worldId);
+
+            switchTab('feed');
+            container.innerHTML = '';
+            container.appendChild(createSkeletonCard());
+            document.getElementById('single-country-banner')?.classList.remove('hidden');
+
+            try {
+                const article = await fetchArticleByTitle(title);
+                loadedArticlesCache.set(article.title, article);
+                container.innerHTML = '';
+                container.appendChild(createArticleCard(article));
+                lucide.createIcons();
+                awardKnowledgeXp(article.title, 5, false);
+            } catch (e) {
+                showToast('❌ Nicht gefunden', `Artikel „${title}“ konnte nicht geladen werden.`, 'info');
+                returnToRandomFeed();
+            }
+        }
+
+        function returnToRandomFeed() {
+            isSingleCountryMode = false;
+            document.getElementById('single-country-banner')?.classList.add('hidden');
+            const container = document.getElementById('feed-container');
+            if (savedFeedHTML) {
+                container.innerHTML = savedFeedHTML;
+                container.scrollTop = savedFeedScrollTop;
+                lucide.createIcons();
+            } else {
+                container.innerHTML = '';
+                loadMoreFeedCards(5);
+            }
+        }
+
+        /* ==========================================================================
+           9. ARTIKEL-READER DRAWER (VOLLTEXT LESEN)
+           ========================================================================== */
+        async function openArticleDrawer(title) {
+            const drawer = document.getElementById('article-drawer');
+            const titleEl = document.getElementById('drawer-title');
+            const bodyEl = document.getElementById('drawer-body');
+            const extLink = document.getElementById('drawer-external-link');
+
+            activeDrawerArticleTitle = title;
+            activeDrawerSeconds = 0;
+
+            titleEl.textContent = title;
+            extLink.href = `https://de.wikipedia.org/wiki/${encodeURIComponent(title)}`;
+            bodyEl.innerHTML = `
+                <div class="space-y-3 animate-pulse py-4">
+                    <div class="h-6 w-2/3 bg-white/10 rounded"></div>
+                    <div class="h-4 w-full bg-white/10 rounded"></div>
+                    <div class="h-4 w-5/6 bg-white/10 rounded"></div>
+                    <div class="h-4 w-4/5 bg-white/10 rounded"></div>
+                </div>
+            `;
+            drawer.classList.remove('hidden');
+            lucide.createIcons();
+
+            try {
+                const url = `https://de.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&pithumbsize=1000&titles=${encodeURIComponent(title)}&format=json&origin=*`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const page = Object.values(data?.query?.pages || {})[0];
+
+                if (!page || !page.extract) {
+                    throw new Error('Kein Inhalt verfügbar');
+                }
+
+                const cached = loadedArticlesCache.get(title);
+                const heroImg = page.thumbnail?.source || cached?.originalimage?.source || null;
+
+                bodyEl.innerHTML = `
+                    <div class="max-w-xl mx-auto">
+                        ${heroImg ? `<img src="${escapeHtml(heroImg)}" alt="${escapeHtml(title)}" class="w-full max-h-64 object-cover rounded-2xl mb-4 border border-white/10">` : ''}
+                        <h1 class="text-2xl font-black text-white mb-4">${escapeHtml(page.title || title)}</h1>
+                        <div class="wiki-reader-content">
+                            ${page.extract}
+                        </div>
+                        <div class="mt-8 pt-4 border-t border-white/10 text-center">
+                            <a href="https://de.wikipedia.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-white text-black font-extrabold text-xs px-4 py-2.5 rounded-full">
+                                <span>Originalartikel auf Wikipedia öffnen</span>
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            </a>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+                awardKnowledgeXp(title, 6, true);
+            } catch (e) {
+                const cached = loadedArticlesCache.get(title);
+                bodyEl.innerHTML = `
+                    <div class="max-w-xl mx-auto">
+                        <h1 class="text-2xl font-black text-white mb-3">${escapeHtml(title)}</h1>
+                        <p class="text-sm text-zinc-300 leading-relaxed mb-4">${escapeHtml(cached?.extract || 'Volltext konnte nicht geladen werden.')}</p>
+                        <a href="https://de.wikipedia.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-cyan-500 text-black font-bold text-xs px-4 py-2.5 rounded-full">
+                            <span>Direkt auf Wikipedia lesen</span>
+                        </a>
+                    </div>
+                `;
+            }
+        }
+
+        function closeArticleDrawer(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('article-drawer').classList.add('hidden');
+            activeDrawerArticleTitle = null;
+            activeDrawerSeconds = 0;
+        }
+
+        /* ==========================================================================
+           10. INTERESSEN-ONBOARDING & PROFIL / ERFOLGE RENDERING
+           ========================================================================== */
         function openOnboardingModal() {
             tempOnboardingSelection = new Set(userState.selectedInterests || []);
             renderOnboardingGrid();
@@ -1798,17 +2030,13 @@
 
         function renderOnboardingGrid() {
             const grid = document.getElementById('onboarding-grid');
+            if (!grid) return;
             grid.innerHTML = INTEREST_TOPICS.map(topic => {
-                const selected = tempOnboardingSelection.has(topic.id);
+                const active = tempOnboardingSelection.has(topic.id);
                 return `
-                    <button onclick="toggleOnboardingTopic('${topic.id}')"
-                        class="p-3 rounded-2xl border text-left transition active:scale-95 flex items-center gap-2.5 ${
-                            selected
-                                ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-lg shadow-cyan-500/10'
-                                : 'bg-zinc-900/90 border-white/10 text-zinc-300 hover:bg-zinc-800'
-                        }">
-                        <span class="text-xl shrink-0">${topic.emoji}</span>
-                        <span class="text-xs font-bold leading-snug">${escapeHtml(topic.label)}</span>
+                    <button type="button" onclick="toggleOnboardingTopic('${topic.id}')" class="text-left p-3.5 rounded-2xl border transition active:scale-95 ${active ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-lg shadow-cyan-500/10' : 'bg-zinc-900/90 border-white/10 text-zinc-300 hover:bg-zinc-800'}">
+                        <div class="text-2xl mb-1">${topic.emoji}</div>
+                        <div class="text-xs font-extrabold leading-snug">${escapeHtml(topic.label)}</div>
                     </button>
                 `;
             }).join('');
@@ -1828,15 +2056,13 @@
             userState.onboardingDone = true;
             saveUserState();
             document.getElementById('onboarding-modal').classList.add('hidden');
-
-            if (currentTab === 'achievements') {
-                renderAchievementsView();
-            } else {
-                loadedArticlesCache.clear();
-                const container = document.getElementById('feed-container');
+            loadedArticlesCache.clear();
+            const container = document.getElementById('feed-container');
+            if (container) {
                 container.innerHTML = '';
                 loadMoreFeedCards(5);
             }
+            if (currentTab === 'achievements') renderAchievementsView();
         }
 
         function skipOnboarding() {
@@ -1844,405 +2070,88 @@
             saveUserState();
             document.getElementById('onboarding-modal').classList.add('hidden');
             const container = document.getElementById('feed-container');
-            if (container.children.length === 0) {
+            if (container && container.children.length === 0) {
                 loadMoreFeedCards(5);
             }
         }
 
-        /* ==========================================================================
-           8. INTERAKTIONEN: LIKEN, TEILEN, GANZER ARTIKEL
-           ========================================================================== */
-        function toggleLikeArticle(title, btnElement) {
-            const article = loadedArticlesCache.get(title);
-            const existingIndex = userState.likedArticles.findIndex(a => a.title === title);
+        function switchProfileSubTab(sub) {
+            const badgesBtn = document.getElementById('subtab-badges');
+            const likedBtn = document.getElementById('subtab-liked');
+            const badgesList = document.getElementById('achievements-list');
+            const likedList = document.getElementById('liked-articles-list');
 
-            let nowLiked = false;
-            if (existingIndex > -1) {
-                userState.likedArticles.splice(existingIndex, 1);
-                nowLiked = false;
+            if (sub === 'badges') {
+                badgesBtn.className = 'flex-1 py-2 text-xs font-bold rounded-xl bg-white text-black transition';
+                likedBtn.className = 'flex-1 py-2 text-xs font-bold rounded-xl text-zinc-400 hover:text-white transition';
+                badgesList.classList.remove('hidden');
+                likedList.classList.add('hidden');
             } else {
-                userState.likedArticles.unshift({
-                    title: title,
-                    extract: article?.extract || '',
-                    thumbnail: article?.thumbnail?.source || null,
-                    url: article?.content_urls?.mobile?.page || `https://de.wikipedia.org/wiki/${encodeURIComponent(title)}`
-                });
-                nowLiked = true;
-                awardTopicStudyXp(title, 2, 35);
-            }
-
-            if (btnElement) {
-                const icon = btnElement.querySelector('.like-icon');
-                const label = btnElement.querySelector('.like-label');
-                if (icon) {
-                    if (nowLiked) {
-                        icon.classList.add('text-pink-500', 'fill-pink-500');
-                        icon.classList.remove('text-white');
-                    } else {
-                        icon.classList.remove('text-pink-500', 'fill-pink-500');
-                        icon.classList.add('text-white');
-                    }
-                }
-                if (label) label.textContent = nowLiked ? 'Gemerkt' : 'Merken';
-            }
-
-            checkAndUnlockAchievements();
-            saveUserState();
-        }
-
-        async function shareArticle(title, url) {
-            const shareData = {
-                title: `${title} – WikiTok`,
-                text: `Schau dir diesen spannenden Wikipedia-Artikel an: ${title}`,
-                url: url
-            };
-
-            if (navigator.share) {
-                try {
-                    await navigator.share(shareData);
-                    return;
-                } catch (err) {}
-            }
-
-            copyToClipboard(`${title}: ${url}`);
-            showToast('🔗 Link kopiert!', 'Artikel-Link wurde in die Zwischenablage kopiert.', 'info');
-        }
-
-        function copyToClipboard(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-            } catch (e) {
-                console.error('Kopieren fehlgeschlagen', e);
-            }
-            document.body.removeChild(textarea);
-        }
-
-        /* ==========================================================================
-           9. GANZER ARTIKEL DRAWER (SLIDE-UP READER)
-           ========================================================================== */
-        async function openArticleDrawer(title) {
-            const drawer = document.getElementById('article-drawer');
-            const titleEl = document.getElementById('drawer-title');
-            const bodyEl = document.getElementById('drawer-body');
-            const extLink = document.getElementById('drawer-external-link');
-
-            titleEl.textContent = title;
-            extLink.href = `https://de.wikipedia.org/wiki/${encodeURIComponent(title)}`;
-            bodyEl.innerHTML = `
-                <div class="flex flex-col items-center justify-center py-16 text-zinc-400">
-                    <div class="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin mb-3"></div>
-                    <p class="text-xs font-medium">Lade vollständigen Wikipedia-Artikel...</p>
-                </div>
-            `;
-
-            drawer.classList.remove('hidden');
-            markArticleAsRead(title);
-            startReadingSession(title, 'drawer');
-
-            bodyEl.onscroll = () => {
-                registerUserActivity();
-                const maxScroll = bodyEl.scrollHeight - bodyEl.clientHeight;
-                if (maxScroll > 0) {
-                    const ratio = bodyEl.scrollTop / maxScroll;
-                    if (ratio > activeReadingSession.drawerScrollDepth) {
-                        activeReadingSession.drawerScrollDepth = ratio;
-                    }
-                }
-            };
-
-            try {
-                const apiUrl = `https://de.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&piprop=original&titles=${encodeURIComponent(title)}&format=json&origin=*`;
-                const res = await fetch(apiUrl);
-                const data = await res.json();
-                const pages = data?.query?.pages || {};
-                const pageId = Object.keys(pages)[0];
-                const page = pages[pageId];
-
-                if (!page || pageId === '-1') {
-                    throw new Error('Artikelinhalt nicht verfügbar');
-                }
-
-                const heroImg = page.original?.source;
-                bodyEl.innerHTML = `
-                    ${heroImg ? `
-                        <div class="mb-5 rounded-2xl overflow-hidden border border-white/10 bg-zinc-900">
-                            <img src="${heroImg}" alt="${escapeHtml(title)}" class="w-full max-h-64 object-cover">
-                        </div>
-                    ` : ''}
-                    <h1 class="text-2xl sm:text-3xl font-black text-white mb-4">${escapeHtml(page.title)}</h1>
-                    <div class="wiki-reader-content">
-                        ${page.extract || '<p>Keine ausführliche Textansicht verfügbar.</p>'}
-                    </div>
-                    <div class="mt-8 pt-4 border-t border-white/10 flex flex-wrap gap-2 justify-center">
-                        <button onclick="closeArticleDrawer(); startCustomDiveByTerm('${escapeAttr(page.title)}')" class="inline-flex items-center gap-2 bg-amber-400 text-black font-extrabold text-xs px-5 py-3 rounded-full">
-                            <i data-lucide="compass" class="w-4 h-4"></i>
-                            <span>Mehr zu diesem Thema im Feed</span>
-                        </button>
-                        <a href="https://de.wikipedia.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-zinc-800 text-white font-bold text-xs px-5 py-3 rounded-full border border-white/10">
-                            <span>Auf Wikipedia.org öffnen</span>
-                            <i data-lucide="external-link" class="w-4 h-4"></i>
-                        </a>
-                    </div>
-                `;
-                lucide.createIcons();
-            } catch (err) {
-                const cached = loadedArticlesCache.get(title);
-                bodyEl.innerHTML = `
-                    <h1 class="text-2xl font-black text-white mb-3">${escapeHtml(title)}</h1>
-                    <p class="text-zinc-300 leading-relaxed mb-6">${escapeHtml(cached?.extract || 'Artikel konnte nicht vollständig geladen werden.')}</p>
-                    <a href="https://de.wikipedia.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-white text-black font-bold text-xs px-4 py-2.5 rounded-full">
-                        <span>Direkt auf Wikipedia lesen</span>
-                    </a>
-                `;
+                likedBtn.className = 'flex-1 py-2 text-xs font-bold rounded-xl bg-white text-black transition';
+                badgesBtn.className = 'flex-1 py-2 text-xs font-bold rounded-xl text-zinc-400 hover:text-white transition';
+                likedList.classList.remove('hidden');
+                badgesList.classList.add('hidden');
+                renderLikedArticlesList();
             }
         }
 
-        function closeArticleDrawer(e) {
-            if (e && e.target !== e.currentTarget) return;
-            document.getElementById('article-drawer').classList.add('hidden');
-            if (activeReadingSession.mode === 'drawer') {
-                stopReadingSession();
-            }
-        }
-
-        function openRandomUnvisitedCountry() {
-            const all = Array.from(ALL_COUNTRIES_SET);
-            const unvisited = all.filter(c => !userState.visitedCountries.includes(c));
-            const pool = unvisited.length > 0 ? unvisited : all;
-            const pick = pool[Math.floor(Math.random() * pool.length)];
-            openSpecificCountry(pick);
-        }
-
-        async function openSpecificCountry(countryName) {
-            const container = document.getElementById('feed-container');
-            if (!isSingleCountryMode && container.children.length > 0) {
-                savedFeedHTML = container.innerHTML;
-                savedFeedScrollTop = container.scrollTop;
-            }
-
-            isSingleCountryMode = true;
-            switchTab('feed');
-            document.getElementById('single-country-banner').classList.remove('hidden');
-
-            container.innerHTML = '';
-            const skeleton = createSkeletonCard();
-            container.appendChild(skeleton);
-
-            try {
-                const article = await fetchArticleByTitle(countryName);
-                skeleton.remove();
-                loadedArticlesCache.set(article.title, article);
-                const card = createArticleCard(article);
-                container.appendChild(card);
-                markArticleAsRead(article.title);
-                lucide.createIcons();
-            } catch (e) {
-                skeleton.remove();
-                showToast('⚠️ Nicht geladen', `Artikel zu ${countryName} konnte nicht geladen werden.`, 'info');
-                returnToRandomFeed();
-            }
-        }
-
-        function renderCountriesView() {
-            const listEl = document.getElementById('continents-list');
-            const searchQuery = (document.getElementById('country-search-input')?.value || '').trim().toLowerCase();
-
-            const totalVisited = userState.visitedCountries.length;
-            const totalAll = ALL_COUNTRIES_SET.size;
-            const totalPct = totalAll > 0 ? Math.round((totalVisited / totalAll) * 100) : 0;
-
-            const totalBadge = document.getElementById('total-countries-badge');
-            const totalBar = document.getElementById('total-countries-bar');
-            if (totalBadge) totalBadge.textContent = `${totalVisited} / ${totalAll} Länder`;
-            if (totalBar) totalBar.style.width = `${totalPct}%`;
-
-            listEl.innerHTML = '';
-
-            CONTINENTS_DATA.forEach(cont => {
-                const filteredCountries = searchQuery
-                    ? cont.countries.filter(c => c.toLowerCase().includes(searchQuery))
-                    : cont.countries;
-
-                if (filteredCountries.length === 0) return;
-
-                const visitedInCont = cont.countries.filter(c => userState.visitedCountries.includes(c)).length;
-                const pct = Math.round((visitedInCont / cont.countries.length) * 100);
-
-                const card = document.createElement('div');
-                card.className = 'bg-zinc-900/90 border border-white/10 rounded-3xl p-4 shadow-lg';
-                card.innerHTML = `
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl">${cont.emoji}</span>
-                            <h3 class="font-extrabold text-base text-white">${escapeHtml(cont.name)}</h3>
-                        </div>
-                        <span class="text-xs font-extrabold ${visitedInCont === cont.countries.length ? 'text-emerald-400' : 'text-cyan-300'}">
-                            ${visitedInCont} / ${cont.countries.length} (${pct}%)
-                        </span>
-                    </div>
-                    <div class="w-full h-2 bg-black/70 rounded-full overflow-hidden mb-3.5">
-                        <div class="h-full bg-gradient-to-r ${cont.color} transition-all duration-500" style="width: ${pct}%"></div>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        ${filteredCountries.map(country => {
-                            const isVisited = userState.visitedCountries.includes(country);
-                            return `
-                                <button onclick="openSpecificCountry('${escapeAttr(country)}')"
-                                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition active:scale-95 flex items-center gap-1 ${
-                                        isVisited
-                                            ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
-                                            : 'bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-white/5'
-                                    }">
-                                    <span>${isVisited ? '✓' : '○'}</span>
-                                    <span>${escapeHtml(country)}</span>
-                                </button>
-                            `;
-                        }).join('')}
-                    </div>
-                `;
-                listEl.appendChild(card);
-            });
-        }
-
-        function returnToRandomFeed() {
-            isSingleCountryMode = false;
-            document.getElementById('single-country-banner').classList.add('hidden');
-            const container = document.getElementById('feed-container');
-
-            if (savedFeedHTML) {
-                container.innerHTML = savedFeedHTML;
-                container.scrollTop = savedFeedScrollTop;
-                Array.from(container.children).forEach(card => {
-                    if (card.dataset.title) cardObserver.observe(card);
-                });
-                lucide.createIcons();
-            } else {
-                container.innerHTML = '';
-                loadMoreFeedCards(4);
-            }
-        }
-
-        /* ==========================================================================
-           10. ERFOLGE & PROFIL VIEW RENDERING
-           ========================================================================== */
-        function renderAchievementsView() {
-            updateUIStats();
-
-            const listEl = document.getElementById('achievements-list');
-            listEl.innerHTML = '';
-
-            ACHIEVEMENTS_LIST.forEach(ach => {
-                const current = Math.min(ach.getProgress(userState), ach.target);
-                const pct = Math.round((current / ach.target) * 100);
-                const isUnlocked = userState.unlockedBadges.includes(ach.id) || current >= ach.target;
-
-                const item = document.createElement('div');
-                item.className = `p-4 rounded-2xl border transition ${
-                    isUnlocked
-                        ? 'bg-gradient-to-r from-amber-500/15 via-zinc-900 to-zinc-900 border-amber-400/40'
-                        : 'bg-zinc-900/70 border-white/10 opacity-80'
-                }`;
-
-                item.innerHTML = `
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 ${
-                            isUnlocked ? 'bg-amber-400/20 border border-amber-400/40 shadow-lg shadow-amber-500/10' : 'bg-zinc-800 grayscale'
-                        }">
-                            ${ach.icon}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2">
-                                <h4 class="font-extrabold text-sm text-white truncate">${ach.title}</h4>
-                                <span class="text-[11px] font-bold shrink-0 ${isUnlocked ? 'text-amber-300' : 'text-zinc-400'}">
-                                    ${isUnlocked ? '✓ Freigeschaltet' : `${current} / ${ach.target}`}
-                                </span>
-                            </div>
-                            <p class="text-xs text-zinc-400 mt-0.5 leading-snug">${ach.desc}</p>
-                            <div class="w-full h-1.5 bg-black/70 rounded-full overflow-hidden mt-2.5">
-                                <div class="h-full ${isUnlocked ? 'bg-amber-400' : 'bg-cyan-500'} transition-all duration-500" style="width: ${pct}%"></div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                listEl.appendChild(item);
-            });
-
-            const likedEl = document.getElementById('liked-articles-list');
+        function renderLikedArticlesList() {
+            const list = document.getElementById('liked-articles-list');
+            if (!list) return;
             if (userState.likedArticles.length === 0) {
-                likedEl.innerHTML = `
-                    <div class="text-center py-10 bg-zinc-900/50 rounded-2xl border border-white/5 px-4">
-                        <p class="text-sm font-bold text-zinc-300 mb-1">Noch keine Artikel gemerkt</p>
-                        <p class="text-xs text-zinc-500">Tippe im Feed doppelt auf eine Karte oder auf das Herz-Symbol, um spannende Artikel hier zu sammeln.</p>
-                    </div>
-                `;
-            } else {
-                likedEl.innerHTML = userState.likedArticles.map(art => `
-                    <div class="bg-zinc-900 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                        <div class="min-w-0 flex-1 cursor-pointer" onclick="openArticleDrawer('${escapeAttr(art.title)}')">
-                            <h4 class="font-bold text-sm text-white truncate">${escapeHtml(art.title)}</h4>
-                            <p class="text-xs text-zinc-400 line-clamp-2 mt-0.5">${escapeHtml(art.extract)}</p>
-                        </div>
-                        <button onclick="removeLikedFromList('${escapeAttr(art.title)}')" class="p-2 text-pink-500 hover:bg-white/10 rounded-xl shrink-0" title="Entfernen">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                `).join('');
+                list.innerHTML = `<div class="text-center py-8 text-xs text-zinc-500">Noch keine Artikel gemerkt. Tippe doppelt auf eine Karte oder auf ❤️!</div>`;
+                return;
             }
-
+            list.innerHTML = userState.likedArticles.map(item => `
+                <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1 cursor-pointer" onclick="openSpecificArticleInFeed('${escapeAttr(item.title)}')">
+                        <div class="font-bold text-sm text-white truncate">${escapeHtml(item.title)}</div>
+                        <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(item.extract || 'Tippen zum Öffnen')}</div>
+                    </div>
+                    <button onclick="removeLikedFromList('${escapeAttr(item.title)}')" class="p-2 text-zinc-400 hover:text-rose-400 transition" title="Entfernen">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
             lucide.createIcons();
         }
 
         function removeLikedFromList(title) {
-            userState.likedArticles = userState.likedArticles.filter(a => a.title !== title);
+            userState.likedArticles = userState.likedArticles.filter(i => i.title !== title);
             saveUserState();
             renderAchievementsView();
+            renderLikedArticlesList();
         }
 
-        function switchProfileSubTab(sub) {
-            const isBadges = sub === 'badges';
-            document.getElementById('achievements-list').classList.toggle('hidden', !isBadges);
-            document.getElementById('liked-articles-list').classList.toggle('hidden', isBadges);
-
-            const btnB = document.getElementById('subtab-badges');
-            const btnL = document.getElementById('subtab-liked');
-
-            if (isBadges) {
-                btnB.classList.add('bg-white', 'text-black');
-                btnB.classList.remove('text-zinc-400');
-                btnL.classList.remove('bg-white', 'text-black');
-                btnL.classList.add('text-zinc-400');
-            } else {
-                btnL.classList.add('bg-white', 'text-black');
-                btnL.classList.remove('text-zinc-400');
-                btnB.classList.remove('bg-white', 'text-black');
-                btnB.classList.add('text-zinc-400');
-            }
-        }
-
-        function updateUIStats() {
-            document.getElementById('nav-country-counter').textContent = `${userState.visitedCountries.length}/${ALL_COUNTRIES_SET.size}`;
-            document.getElementById('nav-badge-counter').textContent = userState.unlockedBadges.length;
-
-            document.getElementById('stat-read-count').textContent = userState.readArticles.length;
-            document.getElementById('stat-liked-count').textContent = userState.likedArticles.length;
-            document.getElementById('stat-streak-count').textContent = userState.streak;
-
+        function renderAchievementsView() {
+            updateUIStats();
             document.getElementById('unlocked-badges-text').textContent = `${userState.unlockedBadges.length}/${ACHIEVEMENTS_LIST.length}`;
             document.getElementById('liked-list-count').textContent = userState.likedArticles.length;
 
+            // Einstellungs-Controls synchronisieren
+            const s = userState.settings || { alwaysImages: true, fontSize: 'normal', extractLength: 'long' };
+            const imgCheck = document.getElementById('setting-always-images');
+            if (imgCheck) imgCheck.checked = s.alwaysImages !== false;
+
+            const fontNormal = document.getElementById('font-btn-normal');
+            const fontLarge = document.getElementById('font-btn-large');
+            if (fontNormal && fontLarge) {
+                fontNormal.className = `px-2.5 py-1 rounded-md transition ${s.fontSize !== 'large' ? 'bg-white text-black' : 'text-zinc-400'}`;
+                fontLarge.className = `px-2.5 py-1 rounded-md transition ${s.fontSize === 'large' ? 'bg-white text-black' : 'text-zinc-400'}`;
+            }
+
+            const lenShort = document.getElementById('len-btn-short');
+            const lenLong = document.getElementById('len-btn-long');
+            if (lenShort && lenLong) {
+                lenShort.className = `px-2.5 py-1 rounded-md transition ${s.extractLength === 'short' ? 'bg-white text-black' : 'text-zinc-400'}`;
+                lenLong.className = `px-2.5 py-1 rounded-md transition ${s.extractLength !== 'short' ? 'bg-white text-black' : 'text-zinc-400'}`;
+            }
+
             const summaryEl = document.getElementById('user-interests-summary');
             if (summaryEl) {
-                const chosen = (userState.selectedInterests || [])
-                    .map(id => INTEREST_TOPICS.find(t => t.id === id))
-                    .filter(Boolean);
+                const chosen = INTEREST_TOPICS.filter(t => (userState.selectedInterests || []).includes(t.id));
                 if (chosen.length === 0) {
-                    summaryEl.innerHTML = `<span>Zufalls-Modus aktiv • Like Artikel im Feed, damit WikiTok deinen Geschmack lernt.</span>`;
+                    summaryEl.innerHTML = `<span class="text-zinc-500">Gemischter Entdecker-Modus · Liked Artikel beeinflussen deinen Feed</span>`;
                 } else {
                     summaryEl.innerHTML = chosen.map(t => `
                         <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-400/30 font-semibold">
@@ -2250,6 +2159,100 @@
                         </span>
                     `).join('');
                 }
+            }
+
+            const achList = document.getElementById('achievements-list');
+            if (achList) {
+                achList.innerHTML = ACHIEVEMENTS_LIST.map(ach => {
+                    const unlocked = userState.unlockedBadges.includes(ach.id);
+                    const prog = Math.min(ach.target, ach.getProgress(userState));
+                    const pct = Math.round((prog / ach.target) * 100);
+                    return `
+                        <div class="bg-zinc-900/90 border ${unlocked ? 'border-amber-400/40 bg-amber-950/15' : 'border-white/10'} rounded-2xl p-3.5 flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl ${unlocked ? 'bg-amber-400/20 border border-amber-400/40' : 'bg-zinc-800/80 grayscale opacity-60'} flex items-center justify-center text-2xl shrink-0">
+                                ${ach.icon}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h4 class="font-extrabold text-sm ${unlocked ? 'text-amber-200' : 'text-zinc-200'} truncate">${escapeHtml(ach.title)}</h4>
+                                    <span class="text-[11px] font-bold ${unlocked ? 'text-amber-300' : 'text-zinc-400'} shrink-0">${prog}/${ach.target}</span>
+                                </div>
+                                <p class="text-[11px] text-zinc-400 leading-snug mt-0.5 mb-2">${escapeHtml(ach.desc)}</p>
+                                <div class="w-full h-1.5 bg-black/60 rounded-full overflow-hidden">
+                                    <div class="h-full ${unlocked ? 'bg-amber-400' : 'bg-cyan-500'} transition-all duration-500" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function updateAppSetting(key, value) {
+            if (!userState.settings) userState.settings = {};
+            userState.settings[key] = value;
+            saveUserState();
+            loadedArticlesCache.clear();
+            const container = document.getElementById('feed-container');
+            if (container) {
+                container.innerHTML = '';
+                loadMoreFeedCards(4);
+            }
+            showToast('✅ Gespeichert', 'Einstellung wurde übernommen.', 'info');
+        }
+
+        function openResetConfirmModal(type) {
+            pendingResetType = type;
+            const titleEl = document.getElementById('reset-modal-title');
+            const descEl = document.getElementById('reset-modal-desc');
+            if (type === 'interests') {
+                titleEl.textContent = 'Interessen & Merkliste löschen?';
+                descEl.textContent = 'Deine ausgewählten Themengebiete und gelikten Artikel werden zurückgesetzt, sodass dein Feed neu lernt. Deine Erfolge und Länder bleiben erhalten.';
+            } else {
+                titleEl.textContent = 'Alle Erfolge & Fortschritte löschen?';
+                descEl.textContent = 'Alle gelesenen Artikel, Länder, Epochen-Ränge, Erfolge und Likes werden komplett auf Null zurückgesetzt.';
+            }
+            document.getElementById('reset-confirm-modal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('reset-confirm-modal').classList.add('hidden');
+            pendingResetType = null;
+        }
+
+        function executeConfirmedReset() {
+            if (pendingResetType === 'interests') {
+                userState.selectedInterests = [];
+                userState.likedArticles = [];
+                userState.onboardingDone = false;
+                saveUserState();
+                closeResetConfirmModal();
+                renderAchievementsView();
+                showToast('🔄 Zurückgesetzt', 'Interessen und Merkliste wurden geleert.', 'info');
+                openOnboardingModal();
+            } else if (pendingResetType === 'all') {
+                const keptSettings = userState.settings || { alwaysImages: true, fontSize: 'normal', extractLength: 'long' };
+                userState = {
+                    readArticles: [],
+                    likedArticles: [],
+                    visitedCountries: [],
+                    unlockedBadges: [],
+                    selectedInterests: [],
+                    onboardingDone: false,
+                    topicDiscoveries: {},
+                    topicXp: {},
+                    articleXpEarned: {},
+                    totalStudySeconds: 0,
+                    settings: keptSettings,
+                    streak: 1,
+                    lastActiveDate: new Date().toISOString().split('T')[0]
+                };
+                saveUserState();
+                closeResetConfirmModal();
+                renderAchievementsView();
+                showToast('🔄 Alles zurückgesetzt', 'Dein kompletter Fortschritt wurde neu gestartet.', 'info');
+                openOnboardingModal();
             }
         }
 
