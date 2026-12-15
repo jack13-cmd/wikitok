@@ -680,8 +680,8 @@
                 <!-- Schnelle Fakten-Box (aus Infobox extrahiert) -->
                 <div id="reader-facts-box" class="hidden mx-5 mt-4 bg-zinc-900/90 border border-white/10 rounded-2xl p-3.5 grid grid-cols-2 gap-2.5"></div>
 
-                <!-- Kompakte "Das Wichtigste in Kürze"-Box (TL;DR) -->
-                <div id="reader-tldr-box" class="hidden mx-5 mt-4 bg-gradient-to-br from-cyan-950/55 via-zinc-900 to-indigo-950/45 border border-cyan-400/25 rounded-2xl p-4"></div>
+                <!-- Hervorgehobene Wikipedia-Einleitung ("Überblick & Grundverständnis") -->
+                <div id="reader-intro-highlight-box" class="hidden mx-5 mt-4 bg-gradient-to-br from-cyan-950/50 via-zinc-900/95 to-indigo-950/40 border border-cyan-400/30 rounded-3xl p-4 sm:p-5 shadow-lg"></div>
 
                 <!-- Interaktives Inhaltsverzeichnis -->
                 <div id="reader-toc-box" class="hidden mx-5 mt-3 bg-zinc-900/85 border border-white/10 rounded-2xl p-3.5"></div>
@@ -2425,7 +2425,7 @@
             const heroGrad = document.getElementById('reader-hero-gradient');
             const heroText = document.getElementById('reader-hero-text');
             const factsBox = document.getElementById('reader-facts-box');
-            const tldrBox = document.getElementById('reader-tldr-box');
+            const introBox = document.getElementById('reader-intro-highlight-box');
             const tocBox = document.getElementById('reader-toc-box');
             const readTimePill = document.getElementById('reader-readtime-pill');
             const diveBtn = document.getElementById('reader-dive-btn');
@@ -2464,7 +2464,7 @@
             setHeroImage(cached?.image || null);
             factsBox.classList.add('hidden');
             factsBox.innerHTML = '';
-            if (tldrBox) { tldrBox.classList.add('hidden'); tldrBox.innerHTML = ''; }
+            if (introBox) { introBox.classList.add('hidden'); introBox.innerHTML = ''; }
             if (tocBox) { tocBox.classList.add('hidden'); tocBox.innerHTML = ''; }
             if (readTimePill) readTimePill.textContent = 'Lädt…';
 
@@ -2564,10 +2564,8 @@
                 // 4. Sauberes Magazin-Layout aus Überschriften, Absätzen, Listen & Bildern zusammenbauen
                 const cleanBlocks = [];
                 const tocItems = [];
-                const introParagraphs = [];
-                const sectionKeySentences = [];
-                let currentChapterName = '';
-                let capturedForCurrentChapter = false;
+                const introBlocks = [];
+                let introWordCount = 0;
                 let sectionCount = 0;
                 let mediaIdx = 0;
                 let wordCount = 0;
@@ -2600,32 +2598,33 @@
                         cleanBlocks.push(`<${hTag} id="${secId}" class="scroll-mt-4">${escapeHtml(headingText)}</${hTag}>`);
                         if (hTag === 'h2') {
                             sectionCount++;
-                            currentChapterName = headingText;
-                            capturedForCurrentChapter = false;
                         }
                     } else if (tag === 'P') {
                         const text = child.textContent.replace(/\[[^\]]*\]/g, '').trim();
                         if (text.length < 2) continue;
-                        wordCount += text.split(/\s+/).length;
-                        if (!firstSectionSeen && introParagraphs.length < 3) {
-                            introParagraphs.push(text);
-                        } else if (firstSectionSeen && currentChapterName && !capturedForCurrentChapter && sectionKeySentences.length < 5) {
-                            const sents = splitSentencesSmart(text);
-                            const bestSent = sents.find(s => s.length >= 45 && s.length <= 220);
-                            if (bestSent) {
-                                sectionKeySentences.push({ chapter: currentChapterName, sentence: bestSent });
-                                capturedForCurrentChapter = true;
-                            }
+                        const words = text.split(/\s+/).length;
+                        wordCount += words;
+                        if (!firstSectionSeen) {
+                            introWordCount += words;
+                            introBlocks.push(`<p class="text-zinc-100 leading-relaxed text-[15px] mb-3 last:mb-0">${escapeHtml(text)}</p>`);
+                        } else {
+                            cleanBlocks.push(`<p>${escapeHtml(text)}</p>`);
                         }
-                        cleanBlocks.push(`<p>${escapeHtml(text)}</p>`);
                     } else if (tag === 'UL' || tag === 'OL') {
                         const items = Array.from(child.querySelectorAll(':scope > li'))
                             .map(li => li.textContent.replace(/\[[^\]]*\]/g, '').trim())
                             .filter(Boolean);
                         if (items.length > 0) {
-                            wordCount += items.join(' ').split(/\s+/).length;
+                            const words = items.join(' ').split(/\s+/).length;
+                            wordCount += words;
                             const listTag = tag.toLowerCase();
-                            cleanBlocks.push(`<${listTag}>${items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</${listTag}>`);
+                            const listHtml = `<${listTag} class="${!firstSectionSeen ? 'list-disc pl-5 text-zinc-200 text-sm space-y-1 mb-3 last:mb-0' : ''}">${items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</${listTag}>`;
+                            if (!firstSectionSeen) {
+                                introWordCount += words;
+                                introBlocks.push(listHtml);
+                            } else {
+                                cleanBlocks.push(listHtml);
+                            }
                         }
                     } else if (tag === 'BLOCKQUOTE') {
                         const qText = child.textContent.replace(/\[[^\]]*\]/g, '').trim();
@@ -2633,41 +2632,46 @@
                     }
                 }
 
-                // "Das Wichtigste in Kürze"-Box befüllen (echte vollständige Sätze aus Einleitung & Hauptkapiteln)
-                const tldrPoints = buildSmartSummaryPoints(introParagraphs, sectionKeySentences);
-                if (tldrBox && tldrPoints.length >= 2) {
-                    const lang = getWikiLang();
-                    tldrBox.innerHTML = `
-                        <div class="flex items-center justify-between mb-2.5">
+                // Hervorgehobene Wikipedia-Einleitung (bis zur ersten Unterüberschrift) anzeigen
+                const lang = getWikiLang();
+                const introMins = Math.max(1, Math.round(introWordCount / 190));
+                if (introBox && introBlocks.length > 0) {
+                    introBox.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-cyan-400/20">
                             <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
-                                <span>⚡</span>
-                                <span>${lang === 'en' ? 'Key Takeaways (TL;DR)' : 'Das Wichtigste in Kürze'}</span>
+                                <span>💡</span>
+                                <span>${lang === 'en' ? 'Core Overview & Basics' : 'Überblick & Grundverständnis'}</span>
                             </span>
-                            <span class="text-[10px] font-bold text-zinc-400">~30 Sek.</span>
+                            <span class="text-[10px] font-bold bg-cyan-500/15 text-cyan-200 border border-cyan-400/25 px-2 py-0.5 rounded-full">
+                                ~${introMins} Min.
+                            </span>
                         </div>
-                        <ul class="space-y-2 text-xs text-zinc-200 leading-relaxed">
-                            ${tldrPoints.map(pt => `
-                                <li class="flex items-start gap-2">
-                                    <span class="text-cyan-400 font-black mt-0.5">•</span>
-                                    <span>${pt.chapter ? `<strong class="text-cyan-200">${escapeHtml(pt.chapter)}:</strong> ` : ''}${escapeHtml(pt.text)}</span>
-                                </li>
-                            `).join('')}
-                        </ul>
+                        <div>${introBlocks.join('')}</div>
+                        ${tocItems.length > 0 ? `
+                            <div class="mt-3 pt-2.5 border-t border-white/10 text-[11px] text-cyan-200/80 flex items-center gap-1.5">
+                                <span>✓</span>
+                                <span>${lang === 'en' ? 'Read this intro for a solid grasp of the topic – deep-dive chapters follow below.' : 'Damit hast du ein stabiles Grundverständnis – darunter folgen die Detailkapitel.'}</span>
+                            </div>
+                        ` : ''}
                     `;
-                    tldrBox.classList.remove('hidden');
+                    introBox.classList.remove('hidden');
                 }
+
+                const estMinutes = Math.max(1, Math.round(wordCount / 190));
 
                 // Interaktives Inhaltsverzeichnis befüllen
                 if (tocBox && tocItems.length >= 2) {
-                    const lang = getWikiLang();
                     const mainChapters = tocItems.filter(t => t.level === 'h2');
                     const displayChapters = mainChapters.length >= 2 ? mainChapters : tocItems;
+                    const totalHint = estMinutes > introMins + 2
+                        ? (lang === 'en' ? ` · Full ~${estMinutes} min` : ` · Gesamt ~${estMinutes} Min.`)
+                        : '';
                     tocBox.innerHTML = `
                         <details ${wordCount > 700 ? 'open' : ''} class="group">
                             <summary class="list-none flex items-center justify-between cursor-pointer text-xs font-extrabold text-zinc-200">
                                 <span class="flex items-center gap-1.5">
                                     <span>📑</span>
-                                    <span>${lang === 'en' ? `Contents (${displayChapters.length} chapters)` : `Inhaltsverzeichnis (${displayChapters.length} Kapitel)`}</span>
+                                    <span>${lang === 'en' ? `Contents (${displayChapters.length} chapters${totalHint})` : `Inhaltsverzeichnis (${displayChapters.length} Kapitel${totalHint})`}</span>
                                 </span>
                                 <span class="text-[11px] text-cyan-300 group-open:rotate-180 transition-transform">▼</span>
                             </summary>
@@ -2699,8 +2703,13 @@
                     `);
                 }
 
-                const estMinutes = Math.max(1, Math.round(wordCount / 190));
-                if (readTimePill) readTimePill.textContent = `⏱️ ~${estMinutes} Min. Lesezeit`;
+                if (readTimePill) {
+                    if (introBlocks.length > 0 && estMinutes > introMins + 2) {
+                        readTimePill.textContent = lang === 'en' ? `💡 ~${introMins} min overview` : `💡 ~${introMins} Min. Überblick`;
+                    } else {
+                        readTimePill.textContent = lang === 'en' ? `⏱️ ~${estMinutes} min read` : `⏱️ ~${estMinutes} Min.`;
+                    }
+                }
 
                 // Mini-Wissenscheck (Active Recall) am Ende längerer Artikel aufbauen
                 let recallBoxHtml = '';
@@ -2728,7 +2737,7 @@
                     }
                 }
 
-                bodyEl.innerHTML = cleanBlocks.length > 0
+                bodyEl.innerHTML = (cleanBlocks.length > 0 || introBlocks.length > 0)
                     ? cleanBlocks.join('') + recallBoxHtml
                     : `<p>${escapeHtml(cached?.extract || 'Kein weiterer Text verfügbar.')}</p>`;
             } catch (e) {
