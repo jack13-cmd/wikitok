@@ -185,34 +185,40 @@
     <header class="fixed top-0 left-0 right-0 z-40 pt-safe px-3 pb-2 bg-gradient-to-b from-black/90 via-black/55 to-transparent pointer-events-none">
         <div class="max-w-lg mx-auto flex items-center justify-between gap-2 pointer-events-auto">
             <!-- Logo / Streak -->
-            <div class="flex items-center gap-1.5 bg-black/55 backdrop-blur-md border border-white/10 px-2.5 py-1.5 rounded-full shrink-0">
-                <span class="text-sm font-black tracking-tight bg-gradient-to-r from-cyan-400 via-blue-400 to-pink-500 bg-clip-text text-transparent">WikiTok</span>
-                <span id="header-streak" class="text-[11px] font-bold text-amber-400 flex items-center gap-0.5" title="Tages-Streak">
-                    🔥 1
-                </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-black text-base tracking-tight bg-gradient-to-r from-cyan-400 via-white to-pink-500 bg-clip-text text-transparent">WikiTok</span>
+                <span id="header-streak" class="text-[11px] font-bold bg-white/10 backdrop-blur-md px-2 py-0.5 rounded-full text-amber-300 border border-white/10">🔥 1</span>
             </div>
 
-            <!-- Haupt-Tabs (TikTok Style + Epochen) -->
-            <nav class="flex items-center bg-black/60 backdrop-blur-md border border-white/10 p-1 rounded-full">
-                <button onclick="switchTab('feed')" id="tab-btn-feed" class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-white text-black shadow">
+            <!-- Haupt-Tabs (TikTok Style + Epochen + Einstellungen) -->
+            <nav class="flex items-center bg-black/60 backdrop-blur-md border border-white/10 p-1 rounded-full overflow-x-auto">
+                <button onclick="switchTab('feed')" id="tab-btn-feed" class="px-2.5 py-1 rounded-full text-xs font-bold transition-all bg-white text-black shadow shrink-0">
                     Entdecken
                 </button>
-                <button onclick="switchTab('topics')" id="tab-btn-topics" class="px-3 py-1 rounded-full text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1">
+                <button onclick="switchTab('topics')" id="tab-btn-topics" class="px-2.5 py-1 rounded-full text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1 shrink-0">
                     <span>Themen</span>
                 </button>
-                <button onclick="switchTab('countries')" id="tab-btn-countries" class="px-3 py-1 rounded-full text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1">
+                <button onclick="switchTab('countries')" id="tab-btn-countries" class="px-2.5 py-1 rounded-full text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1 shrink-0">
                     <span>Länder</span>
                     <span id="header-country-pill" class="text-[10px] bg-cyan-500/20 text-cyan-300 px-1.5 py-0.2 rounded-full">0/196</span>
                 </button>
-                <button onclick="switchTab('achievements')" id="tab-btn-achievements" class="px-3 py-1 rounded-full text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1">
+                <button onclick="switchTab('achievements')" id="tab-btn-achievements" class="px-2.5 py-1 rounded-full text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1 shrink-0">
                     <span>Erfolge</span>
                     <span id="header-badge-pill" class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+                <button onclick="switchTab('settings')" id="tab-btn-settings" class="px-2.5 py-1 rounded-full text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1 shrink-0" title="Einstellungen & Sprache">
+                    <i data-lucide="settings" class="w-3.5 h-3.5"></i>
                 </button>
             </nav>
         </div>
 
-        <!-- Zweite Zeile im Feed: "Eintauchen"-Button & aktiver Fokus-Modus -->
+        <!-- Zweite Zeile im Feed: "Heute"-Jahrestage & "Eintauchen"-Button -->
         <div id="feed-dive-bar" class="max-w-lg mx-auto mt-2 flex items-center justify-center gap-2 pointer-events-auto">
+            <button onclick="openOnThisDayModal()" id="onthisday-trigger-btn" class="flex items-center gap-1.5 bg-black/65 hover:bg-black/85 backdrop-blur-md border border-cyan-400/35 text-cyan-200 px-3 py-1.5 rounded-full text-xs font-bold shadow-lg transition active:scale-95">
+                <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span id="onthisday-btn-label">Heute</span>
+            </button>
+
             <button onclick="openDiveModal()" id="dive-trigger-btn" class="flex items-center gap-1.5 bg-black/65 hover:bg-black/85 backdrop-blur-md border border-amber-400/35 text-amber-200 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-lg transition active:scale-95">
                 <i data-lucide="compass" class="w-3.5 h-3.5 text-amber-400"></i>
                 <span id="dive-trigger-label">Eintauchen</span>
@@ -318,66 +324,54 @@
                     </button>
                 </div>
 
+                <!-- Kontinent-Karten -->
                 <div id="continents-list" class="space-y-4">
                     <!-- Wird per JS gerendert -->
                 </div>
             </div>
 
-            <!-- SUB-VIEW B: LÄNDER-QUIZ (FLAGGEN, HAUPTSTÄDTE, WELTKARTE) -->
-            <div id="countries-quiz-wrapper" class="hidden space-y-4">
-                <div class="bg-zinc-900/90 border border-white/10 rounded-3xl p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-cyan-300">Länder-Trainer</span>
-                        <div class="flex items-center gap-2 text-[11px] font-bold">
-                            <span class="bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Punkte: <span id="quiz-score-val">0</span></span>
-                            <span class="bg-amber-500/15 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full">Serie: <span id="quiz-streak-val">0</span> 🔥</span>
-                        </div>
+            <!-- SUB-VIEW B: INTERAKTIVES LÄNDER-QUIZ (OFFLINE-FÄHIG) -->
+            <div id="countries-quiz-wrapper" class="hidden space-y-3">
+                <!-- Quiz Score & Schwierigkeit -->
+                <div class="bg-zinc-900 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="text-xs font-extrabold text-amber-300">🏆 <span id="quiz-score-val">0</span> Pkt.</div>
+                        <div class="text-xs font-extrabold text-cyan-300">🔥 Serie: <span id="quiz-streak-val">0</span></div>
                     </div>
-
-                    <!-- 1. Kontinent-Auswahl -->
-                    <div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">1. Region / Kontinent</div>
-                        <div class="flex gap-1.5 overflow-x-auto pb-1 custom-scroll">
-                            <button onclick="setQuizContinent('all')" id="qcont-all" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-400 text-black shrink-0 transition">🌍 Alle (196)</button>
-                            <button onclick="setQuizContinent('europe')" id="qcont-europe" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🇪🇺 Europa</button>
-                            <button onclick="setQuizContinent('asia')" id="qcont-asia" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🌏 Asien</button>
-                            <button onclick="setQuizContinent('africa')" id="qcont-africa" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🌍 Afrika</button>
-                            <button onclick="setQuizContinent('north_america')" id="qcont-north_america" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🌎 Nordamerika</button>
-                            <button onclick="setQuizContinent('south_america')" id="qcont-south_america" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🦜 Südamerika</button>
-                            <button onclick="setQuizContinent('oceania')" id="qcont-oceania" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🏝️ Ozeanien</button>
-                        </div>
-                    </div>
-
-                    <!-- 2. Quiz-Modus -->
-                    <div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">2. Kategorie</div>
-                        <div class="grid grid-cols-4 gap-1.5 bg-black/50 p-1 rounded-2xl border border-white/5">
-                            <button onclick="setQuizMode('mixed')" id="qmode-mixed" class="py-2 px-1 rounded-xl text-[11px] font-bold bg-white text-black transition">🎲 Mix</button>
-                            <button onclick="setQuizMode('flag')" id="qmode-flag" class="py-2 px-1 rounded-xl text-[11px] font-bold text-zinc-400 hover:text-white transition">🚩 Flagge</button>
-                            <button onclick="setQuizMode('capital')" id="qmode-capital" class="py-2 px-1 rounded-xl text-[11px] font-bold text-zinc-400 hover:text-white transition">🏛️ Stadt</button>
-                            <button onclick="setQuizMode('map')" id="qmode-map" class="py-2 px-1 rounded-xl text-[11px] font-bold text-zinc-400 hover:text-white transition">🗺️ Karte</button>
-                        </div>
-                    </div>
-
-                    <!-- 3. Schwierigkeit (Multiple Choice vs. Selbst tippen) -->
-                    <div class="flex items-center justify-between gap-2 pt-1">
-                        <span class="text-[11px] font-bold text-zinc-400">Schwierigkeit:</span>
-                        <div class="flex bg-black/60 p-1 rounded-xl border border-white/10">
-                            <button onclick="setQuizDifficulty('choice')" id="qdiff-choice" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black transition">🟢 Auswahl (+10)</button>
-                            <button onclick="setQuizDifficulty('type')" id="qdiff-type" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white transition">🔥 Selbst tippen (+25)</button>
-                        </div>
+                    <div class="flex bg-black/60 p-1 rounded-xl border border-white/10">
+                        <button onclick="setQuizDifficulty('choice')" id="qdiff-choice" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black transition">🟢 Auswahl</button>
+                        <button onclick="setQuizDifficulty('type')" id="qdiff-type" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-zinc-400 hover:text-white transition">🔥 Tippen</button>
                     </div>
                 </div>
 
-                <!-- Quiz-Frage Karte -->
-                <div id="quiz-card-box" class="bg-zinc-900/95 border border-white/10 rounded-3xl p-5 shadow-xl">
-                    <!-- Dynamischer Quiz-Inhalt -->
+                <!-- Kontinent-Filter -->
+                <div class="flex gap-1.5 overflow-x-auto pb-1">
+                    <button onclick="setQuizContinent('all')" id="qcont-all" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-cyan-400 text-black shrink-0 transition">🌍 Alle (196)</button>
+                    <button onclick="setQuizContinent('europe')" id="qcont-europe" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🇪🇺 Europa</button>
+                    <button onclick="setQuizContinent('asia')" id="qcont-asia" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🌏 Asien</button>
+                    <button onclick="setQuizContinent('africa')" id="qcont-africa" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🌍 Afrika</button>
+                    <button onclick="setQuizContinent('north_america')" id="qcont-north_america" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🌎 Nordamerika</button>
+                    <button onclick="setQuizContinent('south_america')" id="qcont-south_america" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🦜 Südamerika</button>
+                    <button onclick="setQuizContinent('oceania')" id="qcont-oceania" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-black/50 text-zinc-300 border border-white/10 shrink-0 transition">🏝️ Ozeanien</button>
+                </div>
+
+                <!-- Quiz-Modus Umschalter -->
+                <div class="grid grid-cols-4 gap-1.5 bg-zinc-900 p-1 rounded-2xl border border-white/10">
+                    <button onclick="setQuizMode('mixed')" id="qmode-mixed" class="py-2 px-1 rounded-xl text-[11px] font-bold bg-white text-black transition">🎲 Mix</button>
+                    <button onclick="setQuizMode('flag')" id="qmode-flag" class="py-2 px-1 rounded-xl text-[11px] font-bold text-zinc-400 hover:text-white transition">🚩 Flagge</button>
+                    <button onclick="setQuizMode('capital')" id="qmode-capital" class="py-2 px-1 rounded-xl text-[11px] font-bold text-zinc-400 hover:text-white transition">🏛️ Hauptstadt</button>
+                    <button onclick="setQuizMode('map')" id="qmode-map" class="py-2 px-1 rounded-xl text-[11px] font-bold text-zinc-400 hover:text-white transition">🗺️ Karte</button>
+                </div>
+
+                <!-- Frage-Karte -->
+                <div id="quiz-card-box" class="bg-zinc-900 border border-white/10 rounded-3xl p-5 shadow-xl">
+                    <!-- Wird per JS gerendert -->
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ==================== VIEW 3: ERFOLGE, LERNPROFIL & EINSTELLUNGEN ==================== -->
+    <!-- ==================== VIEW 3: ERFOLGE & LERNPROFIL ==================== -->
     <section id="view-achievements" class="hidden fixed inset-0 z-30 bg-zinc-950 pt-24 pb-safe px-4 custom-scroll">
         <div class="max-w-lg mx-auto pb-16">
             <!-- Statistiken Übersicht -->
@@ -400,35 +394,13 @@
                 </div>
             </div>
 
-            <!-- Dein "Für dich"-Lernprofil -->
-            <div class="bg-gradient-to-br from-pink-950/40 via-zinc-900 to-indigo-950/40 border border-white/10 rounded-3xl p-4 mb-5">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-base">🧠</span>
-                        <h3 class="text-sm font-extrabold text-white">Dein Lern-Algorithmus</h3>
-                    </div>
-                    <button onclick="openInterestsModal()" class="text-xs font-bold bg-white/10 hover:bg-white/20 text-cyan-300 px-3 py-1.5 rounded-full transition">
-                        Interessen anpassen
-                    </button>
-                </div>
-                <p class="text-xs text-zinc-400 mb-3 leading-relaxed">
-                    WikiTok lernt aus deinen ausgewählten Themen und gelikten Artikeln, um dir passende Wissens-Häppchen vorzuschlagen.
-                </p>
-                <div id="profile-interests-tags" class="flex flex-wrap gap-1.5">
-                    <!-- Dynamische Tags -->
-                </div>
-            </div>
-
-            <!-- Sub-Tabs: Erfolge vs. Merkliste vs. Einstellungen -->
+            <!-- Sub-Tabs: Erfolge vs. Merkliste -->
             <div class="flex bg-zinc-900 p-1 rounded-2xl border border-white/10 mb-5">
                 <button onclick="switchProfileSubTab('badges')" id="subtab-badges" class="flex-1 py-2 text-xs font-bold rounded-xl bg-white text-black transition">
                     🏆 Erfolge
                 </button>
                 <button onclick="switchProfileSubTab('saved')" id="subtab-saved" class="flex-1 py-2 text-xs font-bold rounded-xl text-zinc-400 hover:text-white transition">
                     ❤️ Merkliste
-                </button>
-                <button onclick="switchProfileSubTab('settings')" id="subtab-settings" class="flex-1 py-2 text-xs font-bold rounded-xl text-zinc-400 hover:text-white transition">
-                    ⚙️ Einstellungen
                 </button>
             </div>
 
@@ -441,92 +413,173 @@
             <div id="saved-articles-list" class="hidden space-y-3">
                 <!-- Wird per JS gerendert -->
             </div>
+        </div>
+    </section>
 
-            <!-- Einstellungen Panel -->
-            <div id="settings-panel" class="hidden space-y-4">
-                <div class="bg-zinc-900 border border-white/10 rounded-3xl p-4 space-y-4">
-                    <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                        <i data-lucide="sliders" class="w-4 h-4 text-cyan-400"></i>
-                        <span>Feed & Darstellung</span>
-                    </h3>
+    <!-- ==================== VIEW 4: EIGENER EINSTELLUNGEN-REITER ==================== -->
+    <section id="view-settings" class="hidden fixed inset-0 z-30 bg-zinc-950 pt-24 pb-safe px-4 custom-scroll">
+        <div class="max-w-lg mx-auto pb-16 space-y-4">
+            <div class="bg-gradient-to-br from-zinc-900 via-zinc-900 to-cyan-950/40 border border-white/10 rounded-3xl p-5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">App-Konfiguration</span>
+                <h1 class="text-2xl font-black tracking-tight mt-0.5 mb-1">Einstellungen & Sprache</h1>
+                <p class="text-xs text-zinc-400 leading-relaxed">
+                    Passe Wikipedia-Sprache, Lern-Algorithmus, Lesbarkeit und deinen Spielstand individuell an.
+                </p>
+            </div>
 
-                    <!-- Immer echte Bilder bevorzugen -->
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <div class="text-xs font-bold text-white">Bilder-Garantie im Feed</div>
-                            <div class="text-[11px] text-zinc-400">Bevorzugt Artikel mit Fotos & sucht Ersatzbilder</div>
-                        </div>
-                        <button id="toggle-always-images" onclick="toggleSetting('alwaysImages')" class="w-12 h-7 rounded-full bg-cyan-500 p-1 transition flex items-center justify-end">
-                            <span class="w-5 h-5 rounded-full bg-white shadow"></span>
-                        </button>
+            <!-- Wikipedia-Sprache (DE / EN) -->
+            <div class="bg-zinc-900 border border-white/10 rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <span>🌐</span>
+                            <span>Wikipedia-Sprache</span>
+                        </h3>
+                        <p class="text-[11px] text-zinc-400 mt-0.5">Wechsle zwischen deutscher & englischer Wikipedia</p>
                     </div>
-
-                    <!-- Schriftgröße -->
-                    <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/5">
-                        <div>
-                            <div class="text-xs font-bold text-white">Schriftgröße der Karten</div>
-                            <div class="text-[11px] text-zinc-400">Bessere Lesbarkeit auf dem Smartphone</div>
-                        </div>
-                        <div class="flex bg-black/60 p-1 rounded-xl border border-white/10">
-                            <button onclick="setFontSizeSetting('normal')" id="font-btn-normal" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black">Normal</button>
-                            <button onclick="setFontSizeSetting('large')" id="font-btn-large" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-zinc-400">Groß</button>
-                        </div>
-                    </div>
-
-                    <!-- Vorschau-Länge -->
-                    <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/5">
-                        <div>
-                            <div class="text-xs font-bold text-white">Zusammenfassung auf Karte</div>
-                            <div class="text-[11px] text-zinc-400">Kompakt oder ausführlicher Text</div>
-                        </div>
-                        <div class="flex bg-black/60 p-1 rounded-xl border border-white/10">
-                            <button onclick="setExtractLengthSetting('short')" id="len-btn-short" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-zinc-400">Kurz</button>
-                            <button onclick="setExtractLengthSetting('long')" id="len-btn-long" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black">Ausführlich</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Fortschritt & Algorithmus zurücksetzen -->
-                <div class="bg-zinc-900 border border-rose-500/20 rounded-3xl p-4 space-y-3">
-                    <h3 class="text-sm font-extrabold text-rose-300 flex items-center gap-2">
-                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                        <span>Daten & Zurücksetzen</span>
-                    </h3>
-
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <div class="text-xs font-bold text-white">Interessen & Likes zurücksetzen</div>
-                            <div class="text-[11px] text-zinc-400">Setzt deinen Empfehlungs-Algorithmus neu auf</div>
-                        </div>
-                        <button id="btn-reset-interests" onclick="handleTwoStepReset('interests')" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold border border-white/10 shrink-0 transition">
-                            Zurücksetzen
-                        </button>
-                    </div>
-
-                    <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/5">
-                        <div>
-                            <div class="text-xs font-bold text-white">Alle Erfolge & Fortschritt löschen</div>
-                            <div class="text-[11px] text-zinc-400">Löscht Ränge, Länder, Lesezeit & Trophäen</div>
-                        </div>
-                        <button id="btn-reset-all" onclick="handleTwoStepReset('all')" class="px-3 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-500/30 shrink-0 transition">
-                            Alles löschen
-                        </button>
+                    <div class="flex bg-black/60 p-1 rounded-xl border border-white/10 shrink-0">
+                        <button onclick="setWikiLanguage('de')" id="lang-btn-de" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-black transition">🇩🇪 DE</button>
+                        <button onclick="setWikiLanguage('en')" id="lang-btn-en" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-zinc-400 transition">🇬🇧 EN</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Export / Backup Hinweis -->
-            <div class="mt-6 bg-zinc-900/70 border border-white/5 rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-bold text-zinc-200">Lernstand lokal gespeichert</div>
-                    <div class="text-[11px] text-zinc-500">Dein Fortschritt bleibt im Browser erhalten.</div>
+            <!-- Dein "Für dich"-Lernprofil -->
+            <div class="bg-zinc-900 border border-white/10 rounded-3xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base">🧠</span>
+                        <h3 class="text-sm font-extrabold text-white">Interessen & Lernprofil</h3>
+                    </div>
+                    <button onclick="openInterestsModal()" class="text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-cyan-300 px-3 py-1.5 rounded-full transition">
+                        Themen wählen
+                    </button>
                 </div>
-                <button onclick="exportProgress()" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
-                    Backup kopieren
-                </button>
+                <p class="text-[11px] text-zinc-400 mb-3 leading-relaxed">
+                    WikiTok kombiniert deine gewählten Schwerpunkte mit deinen gelikten Artikeln.
+                </p>
+                <div id="profile-interests-tags" class="flex flex-wrap gap-1.5">
+                    <!-- Dynamische Tags -->
+                </div>
+            </div>
+
+            <!-- Feed & Darstellung -->
+            <div class="bg-zinc-900 border border-white/10 rounded-3xl p-4 space-y-4">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-4 h-4 text-cyan-400"></i>
+                    <span>Feed & Lesekomfort</span>
+                </h3>
+
+                <!-- Immer echte Bilder bevorzugen -->
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold text-white">Bilder-Garantie im Feed</div>
+                        <div class="text-[11px] text-zinc-400">Bevorzugt Artikel mit Fotos & sucht Ersatzbilder</div>
+                    </div>
+                    <button id="toggle-always-images" onclick="toggleSetting('alwaysImages')" class="w-12 h-7 rounded-full bg-cyan-500 p-1 transition flex items-center justify-end">
+                        <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                    </button>
+                </div>
+
+                <!-- Mini-Wissenscheck im Reader -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/5">
+                    <div>
+                        <div class="text-xs font-bold text-white">Mini-Wissenscheck nach Artikeln</div>
+                        <div class="text-[11px] text-zinc-400">Kurze Verständnisfrage am Ende längerer Artikel (+XP)</div>
+                    </div>
+                    <button id="toggle-recall-quiz" onclick="toggleSetting('recallQuiz')" class="w-12 h-7 rounded-full bg-cyan-500 p-1 transition flex items-center justify-end">
+                        <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+                    </button>
+                </div>
+
+                <!-- Schriftgröße -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/5">
+                    <div>
+                        <div class="text-xs font-bold text-white">Schriftgröße der Karten</div>
+                        <div class="text-[11px] text-zinc-400">Bessere Lesbarkeit auf dem Smartphone</div>
+                    </div>
+                    <div class="flex bg-black/60 p-1 rounded-xl border border-white/10">
+                        <button onclick="setFontSizeSetting('normal')" id="font-btn-normal" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black">Normal</button>
+                        <button onclick="setFontSizeSetting('large')" id="font-btn-large" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-zinc-400">Groß</button>
+                    </div>
+                </div>
+
+                <!-- Vorschau-Länge -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/5">
+                    <div>
+                        <div class="text-xs font-bold text-white">Zusammenfassung auf Karte</div>
+                        <div class="text-[11px] text-zinc-400">Kompakt oder ausführlicher Text</div>
+                    </div>
+                    <div class="flex bg-black/60 p-1 rounded-xl border border-white/10">
+                        <button onclick="setExtractLengthSetting('short')" id="len-btn-short" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-zinc-400">Kurz</button>
+                        <button onclick="setExtractLengthSetting('long')" id="len-btn-long" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black">Ausführlich</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backup & Zurücksetzen -->
+            <div class="bg-zinc-900 border border-rose-500/20 rounded-3xl p-4 space-y-3">
+                <h3 class="text-sm font-extrabold text-rose-300 flex items-center gap-2">
+                    <i data-lucide="database" class="w-4 h-4"></i>
+                    <span>Backup & Zurücksetzen</span>
+                </h3>
+
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold text-white">Lernstand sichern</div>
+                        <div class="text-[11px] text-zinc-400">Kopiert deinen gesamten Fortschritt als Text-Backup</div>
+                    </div>
+                    <button onclick="exportProgress()" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 text-xs font-bold border border-cyan-500/30 shrink-0 transition">
+                        Backup kopieren
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/5">
+                    <div>
+                        <div class="text-xs font-bold text-white">Interessen & Likes zurücksetzen</div>
+                        <div class="text-[11px] text-zinc-400">Setzt deinen Empfehlungs-Algorithmus neu auf</div>
+                    </div>
+                    <button id="btn-reset-interests" onclick="handleTwoStepReset('interests')" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-amber-300 text-xs font-bold border border-white/10 shrink-0 transition">
+                        Zurücksetzen
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/5">
+                    <div>
+                        <div class="text-xs font-bold text-white">Alle Erfolge & Fortschritt löschen</div>
+                        <div class="text-[11px] text-zinc-400">Löscht Ränge, Länder, Lesezeit & Trophäen</div>
+                    </div>
+                    <button id="btn-reset-all" onclick="handleTwoStepReset('all')" class="px-3 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 text-xs font-bold border border-rose-500/30 shrink-0 transition">
+                        Alles löschen
+                    </button>
+                </div>
             </div>
         </div>
     </section>
+
+    <!-- ==================== "HEUTE IN DER GESCHICHTE" (JAHRESTAGE & FEIERTAGE) MODAL ==================== -->
+    <div id="onthisday-modal" class="hidden fixed inset-0 z-50 flex flex-col justify-end sm:justify-center bg-black/80 backdrop-blur-sm">
+        <div class="bg-zinc-900 border-t sm:border border-white/15 w-full max-w-lg mx-auto h-[82dvh] sm:h-[75dvh] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl flex flex-col">
+            <div class="flex items-center justify-between mb-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">📅</span>
+                    <div>
+                        <h2 id="onthisday-modal-title" class="text-base font-black">Heute in der Geschichte</h2>
+                        <p id="onthisday-modal-subtitle" class="text-[11px] text-cyan-300 font-semibold">Jahrestage, Feiertage & Ereignisse</p>
+                    </div>
+                </div>
+                <button onclick="closeOnThisDayModal()" class="p-2 rounded-full bg-zinc-800 text-zinc-300 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-400 mb-3 shrink-0">
+                Was geschah genau an diesem Datum in der Vergangenheit – und welche Feiertage oder Gedenktage werden heute begangen?
+            </p>
+            <div id="onthisday-events-list" class="flex-1 custom-scroll space-y-2.5 pr-1">
+                <div class="text-center py-10 text-xs text-zinc-400 animate-pulse">Lade historische Ereignisse & Feiertage…</div>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== "EINTAUCHEN" THEMEN-AUSWAHL MODAL ==================== -->
     <div id="dive-modal" class="hidden fixed inset-0 z-50 flex flex-col justify-end sm:justify-center bg-black/80 backdrop-blur-sm">
@@ -1143,14 +1196,29 @@
             articleXpEarned: {},
             seenTopicArticles: {},
             totalStudySeconds: 0,
+            lastDailyHighlightDate: '',
             settings: {
                 alwaysImages: true,
+                recallQuiz: true,
+                wikiLang: 'de',
                 fontSize: 'normal',
                 extractLength: 'long'
             },
             streak: 1,
             lastActiveDate: new Date().toISOString().split('T')[0]
         };
+
+        function getWikiLang() {
+            return userState.settings?.wikiLang === 'en' ? 'en' : 'de';
+        }
+
+        function getWikiApiBase() {
+            return `https://${getWikiLang()}.wikipedia.org/w/api.php`;
+        }
+
+        function getWikiRestBase() {
+            return `https://${getWikiLang()}.wikipedia.org/api/rest_v1`;
+        }
 
         let activeDiveSession = null;
         let currentVisibleArticle = null;
@@ -1181,8 +1249,11 @@
                         seenTopicArticles: parsed.seenTopicArticles || {},
                         totalStudySeconds: parsed.totalStudySeconds || 0,
                         selectedInterests: parsed.selectedInterests || [],
+                        lastDailyHighlightDate: parsed.lastDailyHighlightDate || '',
                         settings: {
                             alwaysImages: true,
+                            recallQuiz: true,
+                            wikiLang: 'de',
                             fontSize: 'normal',
                             extractLength: 'long',
                             ...(parsed.settings || {})
@@ -1222,17 +1293,30 @@
             const lCount = userState.likedArticles.length;
             const totalMins = Math.floor((userState.totalStudySeconds || 0) / 60);
 
-            document.getElementById('header-streak').textContent = `🔥 ${userState.streak}`;
-            document.getElementById('header-country-pill').textContent = `${cCount}/196`;
-            document.getElementById('header-badge-pill').textContent = `${bCount}`;
+            const setSafeText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
 
-            document.getElementById('stat-read-count').textContent = rCount;
-            document.getElementById('stat-study-time').textContent = `${totalMins}m`;
-            document.getElementById('stat-countries-count').textContent = cCount;
-            document.getElementById('stat-likes-count').textContent = lCount;
+            setSafeText('header-streak', `🔥 ${userState.streak}`);
+            setSafeText('header-country-pill', `${cCount}/196`);
+            setSafeText('header-badge-pill', `${bCount}`);
 
-            document.getElementById('total-countries-badge').textContent = `${cCount} / 196 Länder`;
-            document.getElementById('total-countries-bar').style.width = `${Math.round((cCount / 196) * 100)}%`;
+            setSafeText('stat-read-count', rCount);
+            setSafeText('stat-study-time', `${totalMins}m`);
+            setSafeText('stat-countries-count', cCount);
+            setSafeText('stat-likes-count', lCount);
+
+            setSafeText('total-countries-badge', `${cCount} / 196 Länder`);
+            const bar = document.getElementById('total-countries-bar');
+            if (bar) bar.style.width = `${Math.round((cCount / 196) * 100)}%`;
+        }
+
+        function getContinentProgress(continentId, state = userState) {
+            const cont = CONTINENTS_DATA.find(c => c.id === continentId);
+            if (!cont) return [0, 1];
+            const visited = cont.countries.filter(c => state.visitedCountries.includes(c)).length;
+            return [visited, cont.countries.length];
         }
 
         /* ==========================================================================
@@ -1298,22 +1382,25 @@
                 feed: document.getElementById('view-feed'),
                 topics: document.getElementById('view-topics'),
                 countries: document.getElementById('view-countries'),
-                achievements: document.getElementById('view-achievements')
+                achievements: document.getElementById('view-achievements'),
+                settings: document.getElementById('view-settings')
             };
             const buttons = {
                 feed: document.getElementById('tab-btn-feed'),
                 topics: document.getElementById('tab-btn-topics'),
                 countries: document.getElementById('tab-btn-countries'),
-                achievements: document.getElementById('tab-btn-achievements')
+                achievements: document.getElementById('tab-btn-achievements'),
+                settings: document.getElementById('tab-btn-settings')
             };
 
             Object.keys(views).forEach(k => {
+                if (!views[k] || !buttons[k]) return;
                 if (k === tab) {
                     views[k].classList.remove('hidden');
-                    buttons[k].className = 'px-3 py-1 rounded-full text-xs font-bold transition-all bg-white text-black shadow';
+                    buttons[k].className = 'px-2.5 py-1 rounded-full text-xs font-bold transition-all bg-white text-black shadow shrink-0';
                 } else {
                     views[k].classList.add('hidden');
-                    buttons[k].className = 'px-3 py-1 rounded-full text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1';
+                    buttons[k].className = 'px-2.5 py-1 rounded-full text-xs font-bold transition-all text-zinc-300 hover:text-white flex items-center gap-1 shrink-0';
                 }
             });
 
@@ -1323,22 +1410,22 @@
             if (tab === 'topics') renderTopicsView();
             if (tab === 'countries') renderCountriesView();
             if (tab === 'achievements') renderAchievementsView();
+            if (tab === 'settings') renderSettingsView();
         }
 
         function switchProfileSubTab(sub) {
             profileSubTab = sub;
             const tabs = {
                 badges: document.getElementById('subtab-badges'),
-                saved: document.getElementById('subtab-saved'),
-                settings: document.getElementById('subtab-settings')
+                saved: document.getElementById('subtab-saved')
             };
             const panels = {
                 badges: document.getElementById('badges-grid'),
-                saved: document.getElementById('saved-articles-list'),
-                settings: document.getElementById('settings-panel')
+                saved: document.getElementById('saved-articles-list')
             };
 
             Object.keys(tabs).forEach(key => {
+                if (!tabs[key] || !panels[key]) return;
                 if (key === sub) {
                     tabs[key].className = 'flex-1 py-2 text-xs font-bold rounded-xl bg-white text-black transition';
                     panels[key].classList.remove('hidden');
@@ -1347,8 +1434,6 @@
                     panels[key].classList.add('hidden');
                 }
             });
-
-            if (sub === 'settings') renderSettingsState();
             lucide.createIcons();
         }
 
@@ -1595,29 +1680,139 @@
         }
 
         /* ==========================================================================
-           5. WIKIPEDIA API: PRÄZISE THEMEN-SUCHE, LINKS & GARANTIERTE BILDER
+           5. WIKIPEDIA API: HEUTE IN DER GESCHICHTE, PRÄZISE SUCHE & GARANTIERTE BILDER
            ========================================================================== */
         const commonsImageCache = new Map();
+        let cachedOnThisDayItems = null;
+
+        async function fetchOnThisDayEvents() {
+            if (cachedOnThisDayItems) return cachedOnThisDayItems;
+            const now = new Date();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const lang = getWikiLang();
+
+            try {
+                const res = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`);
+                if (!res.ok) throw new Error('OnThisDay API Fehler');
+                const data = await res.json();
+
+                const items = [];
+
+                // 1. Feiertage & Gedenktage des Tages
+                (data.holidays || []).forEach(h => {
+                    const page = h.pages?.[0];
+                    if (!page) return;
+                    items.push({
+                        kind: 'holiday',
+                        badge: lang === 'en' ? '🎉 Holiday / Observance' : '🎉 Feiertag / Gedenktag',
+                        year: null,
+                        text: h.text,
+                        title: page.normalizedtitle || page.title,
+                        description: page.description || (lang === 'en' ? 'Holiday / Observance' : 'Feiertag & Brauchtum'),
+                        extract: page.extract || h.text,
+                        image: page.originalimage?.source || page.thumbnail?.source || null,
+                        url: page.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page.title)}`
+                    });
+                });
+
+                // 2. Ausgewählte & wichtige historische Jahrestage
+                const historicalPool = [...(data.selected || []), ...(data.events || [])];
+                const seenTitles = new Set(items.map(i => i.title));
+                historicalPool.forEach(ev => {
+                    const page = ev.pages?.[0];
+                    if (!page) return;
+                    const normTitle = page.normalizedtitle || page.title;
+                    if (seenTitles.has(normTitle)) return;
+                    seenTitles.add(normTitle);
+
+                    const yearsAgo = ev.year ? (now.getFullYear() - ev.year) : null;
+                    const badgeText = ev.year
+                        ? (lang === 'en' ? `📅 On this day in ${ev.year}` : `📅 Heute vor ${yearsAgo} Jahren (${ev.year})`)
+                        : (lang === 'en' ? '📅 On this day' : '📅 Heute in der Geschichte');
+
+                    items.push({
+                        kind: 'event',
+                        badge: badgeText,
+                        year: ev.year,
+                        text: ev.text,
+                        title: normTitle,
+                        description: page.description || `${ev.year || ''}`,
+                        extract: `${ev.year ? ev.year + ': ' : ''}${ev.text} — ${page.extract || ''}`,
+                        image: page.originalimage?.source || page.thumbnail?.source || null,
+                        url: page.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page.title)}`
+                    });
+                });
+
+                cachedOnThisDayItems = items;
+                return items;
+            } catch (e) {
+                console.warn('OnThisDay konnte nicht geladen werden:', e);
+                return [];
+            }
+        }
+
+        async function openOnThisDayModal() {
+            const modal = document.getElementById('onthisday-modal');
+            const list = document.getElementById('onthisday-events-list');
+            const sub = document.getElementById('onthisday-modal-subtitle');
+            const now = new Date();
+            const dateStr = now.toLocaleDateString(getWikiLang() === 'en' ? 'en-US' : 'de-DE', { day: 'numeric', month: 'long' });
+
+            if (sub) sub.textContent = `${dateStr} · Jahrestage, Feiertage & Ereignisse`;
+            modal.classList.remove('hidden');
+
+            const items = await fetchOnThisDayEvents();
+            if (!items || items.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 text-xs text-zinc-400">Für heute konnten gerade keine Ereignisse geladen werden.</div>`;
+                return;
+            }
+
+            list.innerHTML = items.slice(0, 28).map(item => `
+                <div class="bg-zinc-950/90 border ${item.kind === 'holiday' ? 'border-amber-400/35' : 'border-white/10'} rounded-2xl p-3.5 flex gap-3 items-start">
+                    ${item.image ? `<img src="${escapeAttr(item.image)}" alt="" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-zinc-800" onerror="this.style.display='none'">` : ''}
+                    <div class="flex-1 min-w-0">
+                        <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full mb-1 ${item.kind === 'holiday' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/15 text-cyan-300'}">
+                            ${escapeHtml(item.badge)}
+                        </span>
+                        <h4 class="text-sm font-extrabold text-white leading-snug mb-1">${escapeHtml(item.title)}</h4>
+                        <p class="text-xs text-zinc-300 leading-relaxed mb-2.5">${escapeHtml(item.text)}</p>
+                        <div class="flex gap-2">
+                            <button onclick="closeOnThisDayModal(); openReaderModal('${escapeAttr(item.title)}')" class="text-[11px] font-bold bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-xl transition">
+                                📖 Nachlesen
+                            </button>
+                            <button onclick="closeOnThisDayModal(); openSpecificArticleInFeed('${escapeAttr(item.title)}')" class="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 px-2.5 py-1.5 rounded-xl transition">
+                                Im Feed öffnen →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function closeOnThisDayModal() {
+            document.getElementById('onthisday-modal').classList.add('hidden');
+        }
 
         // Findet den exakten Hauptartikel (z.B. "Skyrim" -> "The Elder Scrolls V: Skyrim", "Maya" -> "Maya")
         async function resolveBestAnchorArticle(topicInput) {
             try {
+                const apiBase = getWikiApiBase();
                 // 1. Zuerst gezielt im Artikeltitel (intitle:) suchen
-                const intitleUrl = `https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent('intitle:' + topicInput)}&srnamespace=0&srlimit=5&format=json&origin=*`;
+                const intitleUrl = `${apiBase}?action=query&list=search&srsearch=${encodeURIComponent('intitle:' + topicInput)}&srnamespace=0&srlimit=5&format=json&origin=*`;
                 const res = await fetch(intitleUrl);
                 const data = await res.json();
-                const hits = (data?.query?.search || []).filter(h => !h.title.includes('(Begriffsklärung)'));
+                const hits = (data?.query?.search || []).filter(h => !h.title.includes('(Begriffsklärung)') && !h.title.includes('(disambiguation)'));
                 if (hits.length > 0) {
-                    // Exakten Treffer bevorzugen
                     const exact = hits.find(h => h.title.toLowerCase() === topicInput.toLowerCase());
                     return exact ? exact.title : hits[0].title;
                 }
 
                 // 2. Fallback: normale Suche nach dem Hauptartikel
-                const fallbackUrl = `https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(topicInput)}&srnamespace=0&srlimit=3&format=json&origin=*`;
+                const fallbackUrl = `${apiBase}?action=query&list=search&srsearch=${encodeURIComponent(topicInput)}&srnamespace=0&srlimit=3&format=json&origin=*`;
                 const fRes = await fetch(fallbackUrl);
                 const fData = await fRes.json();
-                const fHits = (fData?.query?.search || []).filter(h => !h.title.includes('(Begriffsklärung)'));
+                const fHits = (fData?.query?.search || []).filter(h => !h.title.includes('(Begriffsklärung)') && !h.title.includes('(disambiguation)'));
                 return fHits[0]?.title || null;
             } catch (e) {
                 return null;
@@ -1628,7 +1823,7 @@
         async function fetchInternalArticleLinks(anchorTitle, limit = 16) {
             if (!anchorTitle) return [];
             try {
-                const url = `https://de.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(anchorTitle)}&redirects=1&prop=links&plnamespace=0&pllimit=120&format=json&origin=*`;
+                const url = `${getWikiApiBase()}?action=query&titles=${encodeURIComponent(anchorTitle)}&redirects=1&prop=links&plnamespace=0&pllimit=120&format=json&origin=*`;
                 const res = await fetch(url);
                 const data = await res.json();
                 const page = Object.values(data?.query?.pages || {})[0];
@@ -1637,12 +1832,11 @@
                 // Unnötige Meta-/Jahreszahlen-/Listen-Links ausfiltern
                 const filtered = rawLinks.filter(t =>
                     t.length > 3 &&
-                    !/^\d{1,4}(\s*v\.\s*Chr\.)?$/.test(t) &&
-                    !/^(Liste |Kategorie:|Portal:|Wikipedia:|Datei:|Vorlage:|Begriffsklärung)/i.test(t) &&
-                    !/^(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b/i.test(t)
+                    !/^\d{1,4}(\s*v\.\s*Chr\.|\s*BC|\s*AD)?$/.test(t) &&
+                    !/^(Liste |List of |Kategorie:|Category:|Portal:|Wikipedia:|Datei:|File:|Vorlage:|Template:|Begriffsklärung)/i.test(t) &&
+                    !/^(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(t)
                 );
 
-                // Zufällig mischen, damit jedes Eintauchen frische Facetten des Artikels zeigt
                 return filtered.sort(() => Math.random() - 0.5).slice(0, limit);
             } catch (e) {
                 return [];
@@ -1689,12 +1883,12 @@
 
         async function fetchWikipediaBatchByQuery(query, limit = 8, reasonLabel = 'Für dich', contextHint = '') {
             try {
-                // Wenn query kein "morelike:" und kein "intitle:" ist, bei einzelnen Schlagwörtern präziser suchen
                 const effectiveQuery = (!query.startsWith('morelike:') && !query.startsWith('intitle:') && query.split(' ').length === 1)
                     ? `morelike:${query}`
                     : query;
 
-                const url = `https://de.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(effectiveQuery)}&gsrnamespace=0&gsrlimit=${limit}&prop=pageimages|extracts|description|info&inprop=url&pithumbsize=1080&exintro=1&explaintext=1&exchars=650&format=json&origin=*`;
+                const lang = getWikiLang();
+                const url = `${getWikiApiBase()}?action=query&generator=search&gsrsearch=${encodeURIComponent(effectiveQuery)}&gsrnamespace=0&gsrlimit=${limit}&prop=pageimages|extracts|description|info&inprop=url&pithumbsize=1080&exintro=1&explaintext=1&exchars=650&format=json&origin=*`;
                 const res = await fetch(url);
                 const data = await res.json();
                 const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
@@ -1703,10 +1897,10 @@
                     .filter(p => p && p.title && p.extract && p.extract.length > 60)
                     .map(p => ({
                         title: p.title,
-                        description: p.description || 'Wikipedia-Artikel',
+                        description: p.description || 'Wikipedia',
                         extract: p.extract,
                         image: p.thumbnail?.source || null,
-                        url: p.fullurl || `https://de.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`,
+                        url: p.fullurl || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`,
                         reason: reasonLabel
                     }))
                     .filter(art => !isOffTopicArticle(art, contextHint || query));
@@ -1717,20 +1911,21 @@
 
         async function fetchRandomWikipediaBatch(limit = 8) {
             try {
-                const url = `https://de.wikipedia.org/w/api.php?action=query&generator=random&grnnamespace=0&grnlimit=${limit}&prop=pageimages|extracts|description|info&inprop=url&pithumbsize=1080&exintro=1&explaintext=1&exchars=650&format=json&origin=*`;
+                const lang = getWikiLang();
+                const url = `${getWikiApiBase()}?action=query&generator=random&grnnamespace=0&grnlimit=${limit}&prop=pageimages|extracts|description|info&inprop=url&pithumbsize=1080&exintro=1&explaintext=1&exchars=650&format=json&origin=*`;
                 const res = await fetch(url);
                 const data = await res.json();
                 const pages = Object.values(data?.query?.pages || {});
 
                 return pages
-                    .filter(p => p && p.title && p.extract && p.extract.length > 60 && !p.title.includes('(Begriffsklärung)'))
+                    .filter(p => p && p.title && p.extract && p.extract.length > 60 && !p.title.includes('(Begriffsklärung)') && !p.title.includes('(disambiguation)'))
                     .map(p => ({
                         title: p.title,
-                        description: p.description || 'Zufälliges Wissen',
+                        description: p.description || (lang === 'en' ? 'Random Knowledge' : 'Zufälliges Wissen'),
                         extract: p.extract,
                         image: p.thumbnail?.source || null,
-                        url: p.fullurl || `https://de.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`,
-                        reason: '✨ Zufallsentdeckung'
+                        url: p.fullurl || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`,
+                        reason: lang === 'en' ? '✨ Random Discovery' : '✨ Zufallsentdeckung'
                     }));
             } catch (e) {
                 return [];
@@ -1739,7 +1934,8 @@
 
         async function fetchSingleArticleByTitle(title, reasonLabel = 'Ausgewählt', worldId = null) {
             try {
-                const url = `https://de.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&redirects=1&prop=pageimages|extracts|description|info&inprop=url&pithumbsize=1080&exintro=1&explaintext=1&exchars=650&format=json&origin=*`;
+                const lang = getWikiLang();
+                const url = `${getWikiApiBase()}?action=query&titles=${encodeURIComponent(title)}&redirects=1&prop=pageimages|extracts|description|info&inprop=url&pithumbsize=1080&exintro=1&explaintext=1&exchars=650&format=json&origin=*`;
                 const res = await fetch(url);
                 const data = await res.json();
                 const page = Object.values(data?.query?.pages || {})[0];
@@ -1753,10 +1949,10 @@
 
                 return {
                     title: page.title,
-                    description: page.description || 'Wikipedia-Artikel',
+                    description: page.description || 'Wikipedia',
                     extract: page.extract,
                     image: img,
-                    url: page.fullurl || `https://de.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`,
+                    url: page.fullurl || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`,
                     reason: reasonLabel
                 };
             } catch (e) {
@@ -1773,116 +1969,125 @@
                 const initialLoader = document.getElementById('initial-loader');
                 let candidates = [];
 
+                // Beim ersten Öffnen des Tages dezent den wichtigsten Jahrestag/Feiertag als allererste Karte einreihen
+                const todayStr = new Date().toISOString().split('T')[0];
+                if (!activeDiveSession && userState.lastDailyHighlightDate !== todayStr) {
+                    const otdItems = await fetchOnThisDayEvents();
+                    const topDaily = otdItems.find(i => i.kind === 'holiday' && i.image) ||
+                                     otdItems.find(i => i.image) ||
+                                     otdItems[0];
+                    if (topDaily && !loadedArticleTitles.has(topDaily.title)) {
+                        userState.lastDailyHighlightDate = todayStr;
+                        saveUserState();
+                        candidates.push({
+                            title: topDaily.title,
+                            description: topDaily.description,
+                            extract: topDaily.extract,
+                            image: topDaily.image,
+                            url: topDaily.url,
+                            reason: topDaily.badge
+                        });
+                    }
+                }
+
                 if (activeDiveSession) {
                     const seenInWorld = new Set((userState.seenTopicArticles || {})[activeDiveSession.worldId] || []);
 
-                    // 1. Ungesehene Starter-Artikel zuerst
+                    // 1. Zuerst ungesehene Starter-Artikel der Themenwelt laden
                     while (activeDiveSession.starterArticles.length > 0 && candidates.length < count) {
-                        const nextStarter = activeDiveSession.starterArticles.shift();
-                        if (!loadedArticleTitles.has(nextStarter) && !seenInWorld.has(nextStarter)) {
-                            const art = await fetchSingleArticleByTitle(nextStarter, `🧭 ${activeDiveSession.label}`, activeDiveSession.worldId);
+                        const nextTitle = activeDiveSession.starterArticles.shift();
+                        if (!loadedArticleTitles.has(nextTitle)) {
+                            const art = await fetchSingleArticleByTitle(nextTitle, `🧭 ${activeDiveSession.label}`, activeDiveSession.worldId);
                             if (art) candidates.push(art);
                         }
                     }
 
-                    // 2. Semantisch verwandte Artikel über morelike: + echte interne Links aus dem Hauptartikel kombinieren
+                    // 2. Danach tiefer über morelike & interne Links graben
                     if (candidates.length < count) {
                         const q = activeDiveSession.queries[Math.floor(Math.random() * activeDiveSession.queries.length)];
-                        const moreLikeQuery = q.startsWith('morelike:') ? q : `morelike:${q}`;
-
-                        const diveTasks = [
-                            fetchWikipediaBatchByQuery(moreLikeQuery, 12, `🧭 ${activeDiveSession.label}`, activeDiveSession.label)
-                        ];
-
-                        if (activeDiveSession.anchorTitle) {
-                            diveTasks.push(
-                                fetchInternalArticleLinks(activeDiveSession.anchorTitle, 8).then(async linkTitles => {
-                                    const freshLinks = linkTitles.filter(t => !loadedArticleTitles.has(t) && !seenInWorld.has(t)).slice(0, 4);
-                                    const fetched = await Promise.all(freshLinks.map(t => fetchSingleArticleByTitle(t, `🧭 ${activeDiveSession.label}`, activeDiveSession.worldId)));
-                                    return fetched.filter(Boolean);
-                                })
-                            );
-                        }
-
-                        const diveResults = await Promise.all(diveTasks);
-                        diveResults.forEach(list => {
-                            list.forEach(m => {
-                                articleWorldContext.set(m.title, activeDiveSession.worldId);
-                                candidates.push(m);
-                            });
+                        const batch = await fetchWikipediaBatchByQuery(q, 10, `🧭 ${activeDiveSession.label}`, activeDiveSession.label);
+                        batch.forEach(b => {
+                            articleWorldContext.set(b.title, activeDiveSession.worldId);
+                            if (!loadedArticleTitles.has(b.title) && !seenInWorld.has(b.title)) {
+                                candidates.push(b);
+                            }
                         });
 
-                        // Bereits in früheren Sessions gesehene Artikel dieses Themas nach hinten sortieren/überspringen
-                        const freshCandidates = candidates.filter(c => !seenInWorld.has(c.title));
-                        if (freshCandidates.length >= 2) {
-                            candidates = freshCandidates;
+                        if (candidates.length < 2 && activeDiveSession.anchorTitle) {
+                            const links = await fetchInternalArticleLinks(activeDiveSession.anchorTitle, 8);
+                            for (const lTitle of links.slice(0, 4)) {
+                                if (!loadedArticleTitles.has(lTitle)) {
+                                    const lArt = await fetchSingleArticleByTitle(lTitle, `🧭 ${activeDiveSession.label}`, activeDiveSession.worldId);
+                                    if (lArt) candidates.push(lArt);
+                                }
+                            }
                         }
                     }
                 } else {
-                    const tasks = [];
-                    if (userState.likedArticles.length > 0 && Math.random() < 0.55) {
-                        const sampleLike = userState.likedArticles[Math.floor(Math.random() * userState.likedArticles.length)];
-                        tasks.push(fetchWikipediaBatchByQuery(`morelike:${sampleLike}`, 6, `❤️ Ähnlich wie „${sampleLike}“`, sampleLike));
+                    // Normaler Feed: Mix aus Likes ("morelike:"), gewählten Interessen und Zufallsentdeckungen
+                    const promises = [];
+
+                    if (userState.likedArticles.length > 0 && Math.random() < 0.45) {
+                        const randomLike = userState.likedArticles[Math.floor(Math.random() * userState.likedArticles.length)];
+                        promises.push(fetchWikipediaBatchByQuery(`morelike:${randomLike}`, 5, `❤️ Weil du „${randomLike}“ magst`, randomLike));
                     }
-                    if ((userState.selectedInterests || []).length > 0) {
-                        const randInterestId = userState.selectedInterests[Math.floor(Math.random() * userState.selectedInterests.length)];
-                        const topicObj = INTEREST_TOPICS.find(t => t.id === randInterestId);
+
+                    if (userState.selectedInterests && userState.selectedInterests.length > 0) {
+                        const randomInterestId = userState.selectedInterests[Math.floor(Math.random() * userState.selectedInterests.length)];
+                        const topicObj = INTEREST_TOPICS.find(t => t.id === randomInterestId);
                         if (topicObj) {
                             const seed = topicObj.seeds[Math.floor(Math.random() * topicObj.seeds.length)];
-                            tasks.push(fetchWikipediaBatchByQuery(`morelike:${seed}`, 8, `${topicObj.emoji} ${topicObj.label}`, seed));
+                            promises.push(fetchWikipediaBatchByQuery(`morelike:${seed}`, 6, `${topicObj.emoji} ${topicObj.label}`, seed));
                         }
                     }
-                    tasks.push(fetchRandomWikipediaBatch(10));
 
-                    const results = await Promise.all(tasks);
-                    results.forEach(list => candidates.push(...list));
+                    promises.push(fetchRandomWikipediaBatch(6));
+
+                    const results = await Promise.all(promises);
+                    results.flat().sort(() => Math.random() - 0.5).forEach(item => {
+                        if (!loadedArticleTitles.has(item.title)) {
+                            candidates.push(item);
+                        }
+                    });
                 }
 
-                if (userState.settings.alwaysImages) {
-                    candidates.sort((a, b) => (b.image ? 1 : 0) - (a.image ? 1 : 0));
-                }
-
-                const uniqueNew = [];
+                // Fehlende Bilder über Wikimedia Commons nachladen, falls Bilder-Garantie aktiv ist
+                const finalized = [];
                 for (const item of candidates) {
-                    if (uniqueNew.length >= count) break;
-                    if (!item || !item.title || loadedArticleTitles.has(item.title)) continue;
-                    loadedArticleTitles.add(item.title);
-
+                    if (loadedArticleTitles.has(item.title)) continue;
                     if (!item.image && userState.settings.alwaysImages) {
                         item.image = await fetchFallbackCommonsImage(item.title);
                     }
-                    uniqueNew.push(item);
+                    loadedArticleTitles.add(item.title);
+                    articleCache.set(item.title, item);
+                    finalized.push(item);
+                    if (finalized.length >= count) break;
                 }
 
-                if (uniqueNew.length > 0 && initialLoader) {
+                if (initialLoader && finalized.length > 0) {
                     initialLoader.remove();
                 }
 
-                uniqueNew.forEach(article => {
-                    articleCache.set(article.title, article);
-                    articleReasonMap.set(article.title, article.reason);
+                finalized.forEach(article => {
                     const card = createArticleCard(article);
                     feed.appendChild(card);
                     cardObserver.observe(card);
                 });
 
                 lucide.createIcons();
-            } catch (err) {
-                console.error('Fehler beim Laden des Feeds:', err);
+            } catch (e) {
+                console.warn('Fehler beim Laden weiterer Artikel:', e);
             } finally {
                 isLoadingBatch = false;
             }
         }
 
-        /* ==========================================================================
-           6. KARTE ERSTELLEN, INTERAKTIONEN & VOLLTEXT-READER
-           ========================================================================== */
         const FALLBACK_GRADIENTS = [
             'from-indigo-950 via-slate-900 to-cyan-950',
             'from-purple-950 via-zinc-900 to-pink-950',
             'from-emerald-950 via-zinc-900 to-teal-950',
             'from-amber-950 via-stone-900 to-orange-950',
-            'from-blue-950 via-zinc-900 to-violet-950'
+            'from-sky-950 via-slate-900 to-blue-950'
         ];
 
         function createArticleCard(article) {
@@ -1893,108 +2098,179 @@
             const isLiked = userState.likedArticles.includes(article.title);
             const matchedCountry = findCountryMatch(article.title);
             const grad = FALLBACK_GRADIENTS[Math.abs(hashString(article.title)) % FALLBACK_GRADIENTS.length];
+            const isLargeFont = userState.settings.fontSize === 'large';
+            const isShortText = userState.settings.extractLength === 'short';
 
-            const maxChars = userState.settings.extractLength === 'short' ? 210 : 390;
-            const cleanExtract = article.extract.length > maxChars
-                ? article.extract.substring(0, maxChars).trim() + '…'
+            const displayExtract = isShortText && article.extract.length > 220
+                ? article.extract.substring(0, 217) + '...'
                 : article.extract;
 
-            const titleSizeClass = userState.settings.fontSize === 'large'
-                ? 'text-3xl sm:text-4xl'
-                : 'text-2xl sm:text-3xl';
-            const bodySizeClass = userState.settings.fontSize === 'large'
-                ? 'text-base sm:text-lg'
-                : 'text-sm sm:text-[15px]';
-
             const bgHtml = article.image
-                ? `<img src="${escapeAttr(article.image)}" alt="${escapeAttr(article.title)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover card-bg-animate opacity-85" onerror="this.style.display='none'">`
-                : `<div class="absolute inset-0 bg-gradient-to-br ${grad} flex items-center justify-center opacity-90">
-                       <span class="text-[11rem] font-black text-white/[0.04] select-none">${escapeHtml(article.title.charAt(0).toUpperCase())}</span>
+                ? `<img src="${escapeAttr(article.image)}" alt="${escapeAttr(article.title)}" loading="lazy" class="card-bg-animate absolute inset-0 w-full h-full object-cover opacity-85" onerror="this.style.display='none'">`
+                : `<div class="absolute inset-0 bg-gradient-to-br ${grad}">
+                        <div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(circle at 25% 25%, #22d3ee 1px, transparent 1px); background-size: 28px 28px;"></div>
                    </div>`;
 
             card.innerHTML = `
                 ${bgHtml}
-                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/25 pointer-events-none"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/20"></div>
 
-                <!-- Doppelklick Herz-Overlay -->
-                <div class="double-tap-heart hidden pointer-events-none absolute top-1/2 left-1/2 z-30">
-                    <i data-lucide="heart" class="w-24 h-24 text-pink-500 fill-pink-500 drop-shadow-2xl"></i>
+                <!-- Rechte TikTok Action-Bar -->
+                <div class="relative z-20 self-end mr-3 mb-4 flex flex-col items-center gap-4">
+                    <button type="button" onclick="toggleLikeArticle('${escapeAttr(article.title)}', this)" class="flex flex-col items-center gap-1 group">
+                        <div class="w-11 h-11 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center group-active:scale-90 transition">
+                            <i data-lucide="heart" class="w-5 h-5 ${isLiked ? 'text-pink-500 fill-pink-500' : 'text-white'}"></i>
+                        </div>
+                        <span class="text-[10px] font-bold text-zinc-200">${isLiked ? 'Gemerkt' : 'Merken'}</span>
+                    </button>
+
+                    <button type="button" onclick="diveIntoSimilarToArticle('${escapeAttr(article.title)}')" class="flex flex-col items-center gap-1 group">
+                        <div class="w-11 h-11 rounded-full bg-black/55 backdrop-blur-md border border-amber-400/30 flex items-center justify-center group-active:scale-90 transition">
+                            <i data-lucide="compass" class="w-5 h-5 text-amber-300"></i>
+                        </div>
+                        <span class="text-[10px] font-bold text-amber-200">Vertiefen</span>
+                    </button>
+
+                    <button type="button" onclick="shareArticle('${escapeAttr(article.title)}', '${escapeAttr(article.url)}')" class="flex flex-col items-center gap-1 group">
+                        <div class="w-11 h-11 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center group-active:scale-90 transition">
+                            <i data-lucide="share-2" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <span class="text-[10px] font-bold text-zinc-200">Teilen</span>
+                    </button>
                 </div>
 
-                <!-- Hauptinhalt unten links + Aktionsleiste rechts -->
-                <div class="relative z-20 w-full max-w-lg mx-auto px-4 pb-safe flex items-end justify-between gap-3">
-                    <!-- Linke Textspalte -->
-                    <div class="flex-1 min-w-0 pb-2">
-                        <div class="flex flex-wrap items-center gap-1.5 mb-2">
-                            <span class="inline-flex items-center gap-1 text-[11px] font-bold bg-white/15 backdrop-blur-md border border-white/15 text-white px-2.5 py-0.5 rounded-full">
-                                ${escapeHtml(article.reason || 'Wikipedia')}
-                            </span>
-                            ${matchedCountry ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold bg-cyan-500/25 backdrop-blur-md border border-cyan-400/40 text-cyan-200 px-2.5 py-0.5 rounded-full">🌍 Land: ${escapeHtml(matchedCountry)}</span>` : ''}
-                        </div>
-
-                        <h2 onclick="openReaderModal('${escapeAttr(article.title)}')" class="${titleSizeClass} font-black tracking-tight text-white leading-tight mb-1.5 drop-shadow cursor-pointer">
-                            ${escapeHtml(article.title)}
-                        </h2>
-
-                        <p class="text-xs font-semibold text-cyan-300/90 mb-2 truncate">
-                            ${escapeHtml(article.description)}
-                        </p>
-
-                        <p onclick="openReaderModal('${escapeAttr(article.title)}')" class="${bodySizeClass} text-zinc-100/95 leading-relaxed mb-3.5 drop-shadow cursor-pointer">
-                            ${escapeHtml(cleanExtract)}
-                        </p>
-
-                        <button onclick="openReaderModal('${escapeAttr(article.title)}')" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white font-bold text-xs px-4 py-2.5 rounded-full transition active:scale-95">
-                            <i data-lucide="book-open" class="w-4 h-4 text-cyan-300"></i>
-                            <span>Ganzen Artikel lesen</span>
-                        </button>
+                <!-- Unterer Artikel-Inhalt -->
+                <div class="relative z-20 px-4 pb-safe mb-3 max-w-lg">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-white/15 backdrop-blur-md border border-white/15 text-cyan-200">
+                            ${escapeHtml(article.reason || 'Wikipedia')}
+                        </span>
+                        ${matchedCountry ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/25 border border-emerald-400/40 text-emerald-200">🌍 Land</span>` : ''}
                     </div>
 
-                    <!-- Rechte TikTok-Aktionsleiste -->
-                    <div class="flex flex-col items-center gap-4 pb-3 shrink-0">
-                        <button onclick="toggleLikeArticle('${escapeAttr(article.title)}', this)" class="flex flex-col items-center gap-1 group">
-                            <div class="w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center transition active:scale-90 group-hover:bg-white/15">
-                                <i data-lucide="heart" class="w-6 h-6 transition ${isLiked ? 'text-pink-500 fill-pink-500' : 'text-white'}"></i>
-                            </div>
-                            <span class="text-[10px] font-bold text-zinc-300">${isLiked ? 'Gemerkt' : 'Merken'}</span>
-                        </button>
+                    <p class="text-xs font-bold text-zinc-300 mb-1 line-clamp-1">${escapeHtml(article.description || '')}</p>
+                    <h2 class="${isLargeFont ? 'text-3xl' : 'text-2xl'} font-black leading-tight tracking-tight text-white mb-2 drop-shadow">
+                        ${escapeHtml(article.title)}
+                    </h2>
+                    <p class="${isLargeFont ? 'text-base' : 'text-sm'} text-zinc-200 leading-relaxed mb-4 line-clamp-5">
+                        ${escapeHtml(displayExtract)}
+                    </p>
 
-                        <button onclick="diveIntoSimilarToArticle('${escapeAttr(article.title)}')" class="flex flex-col items-center gap-1 group" title="Mehr zu diesem Thema entdecken">
-                            <div class="w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center transition active:scale-90 group-hover:bg-white/15">
-                                <i data-lucide="compass" class="w-6 h-6 text-amber-300"></i>
-                            </div>
-                            <span class="text-[10px] font-bold text-zinc-300">Vertiefen</span>
-                        </button>
-
-                        <button onclick="shareArticle('${escapeAttr(article.title)}')" class="flex flex-col items-center gap-1 group">
-                            <div class="w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center transition active:scale-90 group-hover:bg-white/15">
-                                <i data-lucide="share-2" class="w-6 h-6 text-white"></i>
-                            </div>
-                            <span class="text-[10px] font-bold text-zinc-300">Teilen</span>
-                        </button>
-                    </div>
+                    <button type="button" onclick="openReaderModal('${escapeAttr(article.title)}')" class="w-full py-3 px-4 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-98">
+                        <i data-lucide="book-open" class="w-4 h-4 text-cyan-300"></i>
+                        <span>Vollständigen Artikel lesen</span>
+                    </button>
                 </div>
             `;
 
-            // Doppelklick / Doppeltipp für Like
+            // Doppeltipp-Herz-Animation
             let lastTap = 0;
             card.addEventListener('click', (e) => {
                 if (e.target.closest('button') || e.target.closest('a')) return;
                 const now = Date.now();
                 if (now - lastTap < 300) {
-                    const heartOverlay = card.querySelector('.double-tap-heart');
-                    heartOverlay.classList.remove('hidden', 'heart-burst-anim');
-                    void heartOverlay.offsetWidth;
-                    heartOverlay.classList.add('heart-burst-anim');
+                    const rect = card.getBoundingClientRect();
+                    const burst = document.createElement('div');
+                    burst.className = 'heart-burst-anim pointer-events-none fixed z-40 text-pink-500 drop-shadow-2xl';
+                    burst.style.left = `${e.clientX || rect.width / 2}px`;
+                    burst.style.top = `${e.clientY || rect.height / 2}px`;
+                    burst.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+                    document.body.appendChild(burst);
+                    setTimeout(() => burst.remove(), 900);
+
                     if (!userState.likedArticles.includes(article.title)) {
-                        const btn = card.querySelector('button');
-                        toggleLikeArticle(article.title, btn);
+                        const likeBtn = card.querySelector('button[onclick^="toggleLikeArticle"]');
+                        toggleLikeArticle(article.title, likeBtn);
                     }
                 }
                 lastTap = now;
             });
 
             return card;
+        }
+
+        function shareArticle(title, url) {
+            if (navigator.share) {
+                navigator.share({ title: `WikiTok: ${title}`, text: `Spannender Wikipedia-Artikel: ${title}`, url }).catch(() => {});
+            } else {
+                copyTextFallback(url);
+                showToast('🔗 Link kopiert', `${title} in Zwischenablage`, 'info');
+            }
+        }
+
+        function renderTopicsView() {
+            const list = document.getElementById('topics-worlds-list');
+            const totalBadge = document.getElementById('topics-total-explored-badge');
+            if (!list) return;
+
+            const totalXp = Object.values(userState.topicXp || {}).reduce((a, b) => a + b, 0);
+            if (totalBadge) totalBadge.textContent = `${formatStudyTimeFromXp(totalXp)} Lesezeit`;
+
+            list.innerHTML = getAllTopicWorlds().map(world => {
+                const xp = (userState.topicXp || {})[world.id] || 0;
+                const depth = getTopicDepthInfo(xp);
+
+                return `
+                    <div class="bg-zinc-900/95 border border-white/10 rounded-3xl p-4 shadow-lg">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">${world.emoji}</span>
+                                <div>
+                                    <h3 class="text-base font-black text-white leading-tight">${escapeHtml(world.title)}</h3>
+                                    <div class="text-[11px] font-semibold text-zinc-400">${escapeHtml(world.era)}</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${depth.current.badgeClass}">
+                                    ${depth.current.label}
+                                </span>
+                                ${world.isCustom ? `
+                                    <button onclick="deleteCustomTopicWorld('${world.id}')" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-rose-400 transition" title="Eigene Themenwelt löschen">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-zinc-300 leading-relaxed mb-3">${escapeHtml(world.desc)}</p>
+
+                        <!-- Langzeit-Rang Fortschritt -->
+                        <div class="mb-3">
+                            <div class="flex justify-between text-[10px] font-bold text-zinc-400 mb-1">
+                                <span>${Math.floor(depth.xp)} XP (${formatStudyTimeFromXp(depth.xp)})</span>
+                                <span>${depth.next ? `Nächster Rang: ${depth.next.label} (${depth.next.minXp} XP)` : 'Höchster Rang erreicht!'}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-black/60 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-400 to-cyan-400 transition-all duration-500" style="width: ${depth.progressPct}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Kuratierte Einstiegspunkte -->
+                        <div class="flex flex-wrap gap-1.5 mb-3">
+                            ${world.starterArticles.map(artTitle => {
+                                const isRead = userState.readArticles.includes(artTitle);
+                                return `
+                                    <button onclick="openSpecificArticleInFeed('${escapeAttr(artTitle)}', '${world.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition active:scale-95 ${isRead ? 'bg-amber-500/15 border-amber-400/35 text-amber-200' : 'bg-zinc-800 border-white/10 text-zinc-300 hover:bg-zinc-700'}">
+                                        ${isRead ? '✓ ' : ''}${escapeHtml(artTitle)}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button onclick="diveIntoWorld('${world.id}', false)" class="flex-1 py-2.5 px-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                                <span>In Thema eintauchen</span>
+                            </button>
+                            <button onclick="diveIntoWorld('${world.id}', true)" class="py-2.5 px-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs border border-white/10 transition active:scale-95" title="Zufälliger Kaninchenbau-Einstieg">
+                                🎲
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
         }
 
         const cardObserver = new IntersectionObserver((entries) => {
@@ -2125,14 +2401,15 @@
             const extLink = document.getElementById('reader-external-link');
             const scrollWrap = document.getElementById('reader-content-scroll');
 
+            const lang = getWikiLang();
             readerOpenArticleTitle = title;
             markArticleAsRead(title);
             if (activeTab === 'countries') renderCountriesView();
 
             const cached = articleCache.get(title);
             titleEl.textContent = title;
-            descEl.textContent = cached?.description || 'Wikipedia Enzyklopädie';
-            extLink.href = cached?.url || `https://de.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+            descEl.textContent = cached?.description || 'Wikipedia';
+            extLink.href = cached?.url || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
             if (diveBtn) {
                 diveBtn.onclick = () => {
                     closeReaderModal();
@@ -2175,8 +2452,8 @@
             try {
                 // Parallel: Reichhaltiges Wikipedia-HTML (inkl. Bilder & Infobox) + Summary/Titelbild holen
                 const [parseRes, summaryRes] = await Promise.all([
-                    fetch(`https://de.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(title)}&redirects=1&prop=text|displaytitle&disableeditsection=1&format=json&origin=*`),
-                    fetch(`https://de.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`).catch(() => null)
+                    fetch(`${getWikiApiBase()}?action=parse&page=${encodeURIComponent(title)}&redirects=1&prop=text|displaytitle&disableeditsection=1&format=json&origin=*`),
+                    fetch(`${getWikiRestBase()}/page/summary/${encodeURIComponent(title)}`).catch(() => null)
                 ]);
 
                 const parseData = await parseRes.json();
@@ -2319,12 +2596,112 @@
                 const estMinutes = Math.max(1, Math.round(wordCount / 190));
                 if (readTimePill) readTimePill.textContent = `⏱️ ~${estMinutes} Min. Lesezeit`;
 
+                // Mini-Wissenscheck (Active Recall) am Ende längerer Artikel aufbauen
+                let recallBoxHtml = '';
+                if (userState.settings.recallQuiz && wordCount >= 140) {
+                    const recallData = buildArticleRecallQuiz(title, cleanBlocks);
+                    if (recallData) {
+                        window._currentRecallQuiz = recallData;
+                        recallBoxHtml = `
+                            <div id="article-recall-card" class="mt-8 bg-gradient-to-br from-cyan-950/60 via-zinc-900 to-indigo-950/60 border border-cyan-400/30 rounded-3xl p-4">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">🃏 Mini-Wissenscheck</span>
+                                    <span class="text-[11px] font-bold text-amber-300">+20 Wissens-XP</span>
+                                </div>
+                                <h4 class="text-sm font-extrabold text-white mb-2.5 leading-snug">${escapeHtml(recallData.question)}</h4>
+                                <div class="space-y-2">
+                                    ${recallData.options.map((opt, idx) => `
+                                        <button type="button" onclick="answerArticleRecallQuiz(${idx})" id="recall-opt-${idx}" class="w-full text-left p-3 rounded-2xl bg-black/50 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 transition leading-relaxed">
+                                            ${escapeHtml(opt)}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                                <div id="recall-feedback" class="hidden mt-3 text-xs font-bold"></div>
+                            </div>
+                        `;
+                    }
+                }
+
                 bodyEl.innerHTML = cleanBlocks.length > 0
-                    ? cleanBlocks.join('')
+                    ? cleanBlocks.join('') + recallBoxHtml
                     : `<p>${escapeHtml(cached?.extract || 'Kein weiterer Text verfügbar.')}</p>`;
             } catch (e) {
                 if (readTimePill) readTimePill.textContent = 'Kurzfassung';
                 bodyEl.innerHTML = `<p>${escapeHtml(cached?.extract || 'Artikel konnte nicht geladen werden.')}</p>`;
+            }
+        }
+
+        function buildArticleRecallQuiz(title, cleanBlocks) {
+            const plainParagraphs = cleanBlocks
+                .filter(b => b.startsWith('<p>'))
+                .map(b => b.replace(/<[^>]+>/g, '').trim())
+                .filter(t => t.length >= 65 && t.length <= 240);
+
+            if (plainParagraphs.length < 2) return null;
+
+            const factSentence = plainParagraphs[Math.min(1, plainParagraphs.length - 1)].split('. ')[0].trim() + '.';
+            if (factSentence.length < 35 || factSentence.length > 180) return null;
+
+            const lang = getWikiLang();
+            const distractors = lang === 'en'
+                ? [
+                    `This topic originated exclusively in 20th-century Antarctica without historical predecessors.`,
+                    `According to the article, it is strictly a fictional concept invented for modern video games.`
+                ]
+                : [
+                    `Dieses Thema entstand ausschließlich im 20. Jahrhundert in der Antarktis ohne historische Vorläufer.`,
+                    `Laut Artikel handelt es sich dabei rein um eine moderne Erfindung aus einem Science-Fiction-Roman.`
+                ];
+
+            const options = [factSentence, ...distractors].sort(() => Math.random() - 0.5);
+            return {
+                title,
+                question: lang === 'en'
+                    ? `Quick check: Which statement about “${title}” is true according to the article?`
+                    : `Kurzer Check: Welche Aussage über „${title}“ trifft laut Artikel zu?`,
+                correctAnswer: factSentence,
+                options
+            };
+        }
+
+        function answerArticleRecallQuiz(idx) {
+            const q = window._currentRecallQuiz;
+            if (!q || q.answered) return;
+            q.answered = true;
+
+            const chosen = q.options[idx];
+            const isCorrect = chosen === q.correctAnswer;
+
+            q.options.forEach((opt, i) => {
+                const btn = document.getElementById(`recall-opt-${i}`);
+                if (!btn) return;
+                btn.disabled = true;
+                if (opt === q.correctAnswer) {
+                    btn.className = 'w-full text-left p-3 rounded-2xl bg-emerald-500/25 border border-emerald-400 text-xs font-extrabold text-emerald-200 leading-relaxed';
+                } else if (i === idx && !isCorrect) {
+                    btn.className = 'w-full text-left p-3 rounded-2xl bg-rose-500/25 border border-rose-400 text-xs font-bold text-rose-200 leading-relaxed';
+                } else {
+                    btn.className = 'w-full text-left p-3 rounded-2xl bg-black/30 border border-white/5 text-xs text-zinc-500 leading-relaxed';
+                }
+            });
+
+            const fb = document.getElementById('recall-feedback');
+            if (fb) {
+                fb.classList.remove('hidden');
+                if (isCorrect) {
+                    fb.className = 'mt-3 text-xs font-extrabold text-emerald-300';
+                    fb.textContent = '🎉 Stark gemerkt! +20 Wissens-XP gutgeschrieben.';
+                    const worlds = detectMatchingWorldIds(q.title);
+                    worlds.forEach(wId => {
+                        userState.topicXp[wId] = ((userState.topicXp || {})[wId] || 0) + 20;
+                    });
+                    userState.totalStudySeconds = (userState.totalStudySeconds || 0) + 120;
+                    saveUserState();
+                    checkAchievements();
+                } else {
+                    fb.className = 'mt-3 text-xs font-bold text-rose-300';
+                    fb.textContent = 'Knapp daneben – die grün markierte Aussage stammt direkt aus dem Artikel.';
+                }
             }
         }
 
@@ -2333,208 +2710,112 @@
             document.getElementById('reader-modal').classList.add('hidden');
         }
 
-        function shareArticle(title) {
-            const url = `https://de.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
-            if (navigator.share) {
-                navigator.share({ title: `WikiTok: ${title}`, text: `Spannender Wikipedia-Artikel: ${title}`, url }).catch(() => {});
-            } else {
-                copyTextFallback(url);
-                showToast('🔗 Link kopiert', 'Wikipedia-Link in der Zwischenablage', 'info');
-            }
-        }
-
         /* ==========================================================================
-           7. HISTORISCHE THEMENWELTEN RENDERING
-           ========================================================================== */
-        function renderTopicsView() {
-            const totalXp = Object.values(userState.topicXp || {}).reduce((a, b) => a + b, 0);
-            const badge = document.getElementById('topics-total-explored-badge');
-            if (badge) badge.textContent = `${formatStudyTimeFromXp(totalXp)} Lesezeit`;
-
-            const list = document.getElementById('topics-worlds-list');
-            if (!list) return;
-
-            list.innerHTML = getAllTopicWorlds().map(w => {
-                const xp = Math.floor((userState.topicXp || {})[w.id] || 0);
-                const depth = getTopicDepthInfo(xp);
-                const studyTime = formatStudyTimeFromXp(xp);
-
-                return `
-                    <div class="bg-zinc-900/90 border ${w.isCustom ? 'border-cyan-400/30' : 'border-white/10'} rounded-3xl p-4 shadow-lg">
-                        <div class="flex items-start justify-between gap-3 mb-2">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-11 h-11 rounded-2xl ${w.isCustom ? 'bg-cyan-500/15 border-cyan-400/25' : 'bg-amber-500/15 border-amber-400/25'} border flex items-center justify-center text-2xl shrink-0">
-                                    ${w.emoji}
-                                </div>
-                                <div>
-                                    <h3 class="font-extrabold text-base text-white leading-tight">${escapeHtml(w.title)}</h3>
-                                    <span class="text-[11px] ${w.isCustom ? 'text-cyan-300 font-semibold' : 'text-zinc-400'}">${escapeHtml(w.era)}</span>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${depth.current.badgeClass}">
-                                    ${depth.current.label}
-                                </span>
-                                ${w.isCustom ? `<button onclick="deleteCustomTopicWorld('${w.id}')" class="p-1.5 rounded-full bg-zinc-800 hover:bg-rose-950 text-zinc-400 hover:text-rose-300 transition" title="Eigene Themenwelt löschen"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
-                            </div>
-                        </div>
-
-                        <p class="text-xs text-zinc-300 leading-relaxed mb-3">${escapeHtml(w.desc)}</p>
-
-                        <!-- Langzeit-Fortschritt zum nächsten Rang -->
-                        <div class="bg-black/45 border border-white/5 rounded-2xl p-2.5 mb-3">
-                            <div class="flex items-center justify-between text-[11px] mb-1.5">
-                                <span class="text-zinc-400">Studienzeit: <strong class="text-zinc-200">${studyTime}</strong> (${xp} XP)</span>
-                                <span class="text-amber-300 font-semibold">${depth.next ? `Nächster Rang: ${depth.next.label}` : 'Höchster Rang erreicht!'}</span>
-                            </div>
-                            <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500" style="width: ${depth.progressPct}%"></div>
-                            </div>
-                        </div>
-
-                        <!-- Einstiegspunkte -->
-                        <div class="mb-3">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Einstiegspunkte zum Loslesen</div>
-                            <div class="flex flex-wrap gap-1.5">
-                                ${w.starterArticles.map(art => {
-                                    const read = userState.readArticles.includes(art);
-                                    return `
-                                        <button onclick="openSpecificArticleInFeed('${escapeAttr(art)}', '${w.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition active:scale-95 ${read ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/30' : 'bg-zinc-800 text-zinc-200 border-white/10 hover:bg-zinc-700'}">
-                                            ${read ? '✓ ' : ''}${escapeHtml(art)}
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-
-                        <div class="flex gap-2">
-                            <button onclick="diveIntoWorld('${w.id}', false)" class="flex-1 bg-amber-400 hover:bg-amber-300 text-black font-extrabold text-xs py-2.5 px-3 rounded-xl transition active:scale-95">
-                                🧭 In Thema eintauchen
-                            </button>
-                            <button onclick="diveIntoWorld('${w.id}', true)" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs py-2.5 px-3 rounded-xl border border-white/10 transition active:scale-95" title="Zufälliger Einstieg">
-                                🎲 Überrasch mich
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            lucide.createIcons();
-        }
-
-        /* ==========================================================================
-           8. LÄNDER-CHALLENGE, KONTINENTE & INTERAKTIVES LÄNDER-QUIZ
+           8. LÄNDER-CHALLENGE & OFFLINE-WELTKARTEN-QUIZ
            ========================================================================== */
         let currentCountrySubTab = 'list';
         let quizContinent = 'all';
         let quizMode = 'mixed';
-        let quizDifficulty = 'choice'; // 'choice' | 'type'
-        let quizScore = 0;
-        let quizStreak = 0;
+        let quizDifficulty = 'choice';
         let currentQuizQuestion = null;
         let quizAnswered = false;
-
-        // ISO Numeric Code (für TopoJSON world-atlas) -> Deutscher Wikipedia-Ländername
-        const ISO_NUM_TO_COUNTRY = {
-            "008": "Albanien", "020": "Andorra", "056": "Belgien", "070": "Bosnien und Herzegowina", "100": "Bulgarien",
-            "208": "Dänemark", "276": "Deutschland", "233": "Estland", "246": "Finnland", "250": "Frankreich",
-            "300": "Griechenland", "372": "Irland", "352": "Island", "380": "Italien", "398": "Kasachstan",
-            "191": "Kroatien", "428": "Lettland", "438": "Liechtenstein", "440": "Litauen", "442": "Luxemburg",
-            "470": "Malta", "498": "Republik Moldau", "492": "Monaco", "499": "Montenegro", "528": "Königreich der Niederlande",
-            "807": "Nordmazedonien", "578": "Norwegen", "040": "Österreich", "616": "Polen", "620": "Portugal",
-            "642": "Rumänien", "643": "Russland", "674": "San Marino", "752": "Schweden", "756": "Schweiz",
-            "688": "Serbien", "703": "Slowakei", "705": "Slowenien", "724": "Spanien", "203": "Tschechien",
-            "792": "Türkei", "804": "Ukraine", "348": "Ungarn", "336": "Vatikanstadt", "826": "Vereinigtes Königreich",
-            "112": "Belarus", "004": "Afghanistan", "051": "Armenien", "031": "Aserbaidschan", "048": "Bahrain",
-            "050": "Bangladesch", "064": "Bhutan", "096": "Brunei", "156": "Volksrepublik China", "268": "Georgien",
-            "356": "Indien", "360": "Indonesien", "368": "Irak", "364": "Iran", "376": "Israel",
-            "392": "Japan", "887": "Jemen", "400": "Jordanien", "116": "Kambodscha", "634": "Katar",
-            "417": "Kirgisistan", "414": "Kuwait", "418": "Laos", "422": "Libanon", "458": "Malaysia",
-            "462": "Malediven", "496": "Mongolei", "104": "Myanmar", "524": "Nepal", "408": "Nordkorea",
-            "512": "Oman", "626": "Osttimor", "586": "Pakistan", "608": "Philippinen", "682": "Saudi-Arabien",
-            "702": "Singapur", "144": "Sri Lanka", "410": "Südkorea", "760": "Syrien", "762": "Tadschikistan",
-            "158": "Taiwan", "764": "Thailand", "795": "Turkmenistan", "860": "Usbekistan", "784": "Vereinigte Arabische Emirate",
-            "704": "Vietnam", "196": "Republik Zypern", "818": "Ägypten", "012": "Algerien", "024": "Angola",
-            "226": "Äquatorialguinea", "231": "Äthiopien", "204": "Benin", "072": "Botswana", "854": "Burkina Faso",
-            "108": "Burundi", "262": "Dschibuti", "384": "Elfenbeinküste", "232": "Eritrea", "748": "Eswatini",
-            "266": "Gabun", "270": "Gambia", "288": "Ghana", "324": "Guinea", "624": "Guinea-Bissau",
-            "120": "Kamerun", "132": "Kap Verde", "404": "Kenia", "174": "Komoren", "180": "Demokratische Republik Kongo",
-            "178": "Republik Kongo", "426": "Lesotho", "430": "Liberia", "434": "Libyen", "450": "Madagaskar",
-            "454": "Malawi", "466": "Mali", "504": "Marokko", "478": "Mauretanien", "480": "Mauritius",
-            "508": "Mosambik", "516": "Namibia", "562": "Niger", "566": "Nigeria", "646": "Ruanda",
-            "894": "Sambia", "678": "São Tomé und Príncipe", "686": "Senegal", "690": "Seychellen", "694": "Sierra Leone",
-            "716": "Simbabwe", "706": "Somalia", "710": "Südafrika", "729": "Sudan", "728": "Südsudan",
-            "834": "Tansania", "768": "Togo", "148": "Tschad", "788": "Tunesien", "800": "Uganda",
-            "140": "Zentralafrikanische Republik", "028": "Antigua und Barbuda", "044": "Bahamas", "052": "Barbados",
-            "084": "Belize", "188": "Costa Rica", "212": "Dominica", "214": "Dominikanische Republik", "222": "El Salvador",
-            "308": "Grenada", "320": "Guatemala", "332": "Haiti", "340": "Honduras", "388": "Jamaika",
-            "124": "Kanada", "192": "Kuba", "484": "Mexiko", "558": "Nicaragua", "591": "Panama",
-            "659": "St. Kitts und Nevis", "662": "St. Lucia", "670": "St. Vincent und die Grenadinen", "780": "Trinidad und Tobago",
-            "840": "Vereinigte Staaten", "032": "Argentinien", "068": "Bolivien", "076": "Brasilien", "152": "Chile",
-            "218": "Ecuador", "328": "Guyana", "170": "Kolumbien", "600": "Paraguay", "604": "Peru",
-            "740": "Suriname", "858": "Uruguay", "862": "Venezuela", "036": "Australien", "242": "Fidschi",
-            "296": "Kiribati", "584": "Marshallinseln", "583": "Föderierte Staaten von Mikronesien", "520": "Nauru",
-            "554": "Neuseeland", "585": "Palau", "598": "Papua-Neuguinea", "090": "Salomonen", "882": "Samoa",
-            "776": "Tonga", "798": "Tuvalu", "548": "Vanuatu"
-        };
-
-        const CONTINENT_MAP_VIEW = {
-            all: { center: [15, 20], scale: 115 },
-            europe: { center: [15, 52], scale: 420 },
-            asia: { center: [92, 32], scale: 230 },
-            africa: { center: [20, 2], scale: 260 },
-            north_america: { center: [-96, 38], scale: 240 },
-            south_america: { center: [-60, -22], scale: 290 },
-            oceania: { center: [145, -24], scale: 320 }
-        };
-
-        // Koordinaten [Längengrad, Breitengrad] für kleine Insel- & Zwergstaaten, damit sie auf jeder Zoomstufe klar sichtbar & antippbar sind
-        const SMALL_ISLAND_COORDS = {
-            "Andorra": [1.52, 42.5],
-            "Liechtenstein": [9.55, 47.16],
-            "Malta": [14.51, 35.9],
-            "Monaco": [7.42, 43.73],
-            "San Marino": [12.45, 43.94],
-            "Vatikanstadt": [12.45, 41.9],
-            "Bahrain": [50.55, 26.06],
-            "Malediven": [73.22, 3.2],
-            "Singapur": [103.82, 1.35],
-            "Kap Verde": [-23.6, 15.12],
-            "Komoren": [43.33, -11.65],
-            "Mauritius": [57.55, -20.34],
-            "São Tomé und Príncipe": [6.61, 0.18],
-            "Seychellen": [55.49, -4.67],
-            "Antigua und Barbuda": [-61.79, 17.06],
-            "Barbados": [-59.54, 13.19],
-            "Dominica": [-61.37, 15.41],
-            "Grenada": [-61.67, 12.11],
-            "St. Kitts und Nevis": [-62.78, 17.35],
-            "St. Lucia": [-60.97, 13.9],
-            "St. Vincent und die Grenadinen": [-61.28, 12.98],
-            "Trinidad und Tobago": [-61.22, 10.69],
-            "Kiribati": [-168.73, 1.87],
-            "Marshallinseln": [171.18, 7.13],
-            "Föderierte Staaten von Mikronesien": [150.55, 7.42],
-            "Nauru": [166.93, -0.52],
-            "Palau": [134.58, 7.51],
-            "Samoa": [-172.1, -13.75],
-            "Tonga": [-175.19, -21.17],
-            "Tuvalu": [177.64, -7.1],
-            "Vanuatu": [166.95, -15.37],
-            "Fidschi": [178.06, -17.71],
-            "Salomonen": [160.15, -9.64]
-        };
-
+        let quizScore = 0;
+        let quizStreak = 0;
         let worldGeoFeaturesCache = null;
         let activeQuizMapContext = null;
 
+        const CONTINENT_MAP_VIEW = {
+            all: { center: [12, 18], scale: 145 },
+            europe: { center: [15, 53], scale: 520 },
+            asia: { center: [92, 32], scale: 290 },
+            africa: { center: [20, 2], scale: 340 },
+            north_america: { center: [-96, 38], scale: 310 },
+            south_america: { center: [-60, -22], scale: 360 },
+            oceania: { center: [142, -24], scale: 420 }
+        };
+
+        const ISO_NUM_TO_COUNTRY = {
+            "004": "Afghanistan", "008": "Albanien", "012": "Algerien", "020": "Andorra", "024": "Angola",
+            "028": "Antigua und Barbuda", "032": "Argentinien", "051": "Armenien", "036": "Australien",
+            "040": "Österreich", "031": "Aserbaidschan", "044": "Bahamas", "048": "Bahrain", "050": "Bangladesch",
+            "052": "Barbados", "112": "Belarus", "056": "Belgien", "084": "Belize", "204": "Benin",
+            "064": "Bhutan", "068": "Bolivien", "070": "Bosnien und Herzegowina", "072": "Botswana",
+            "076": "Brasilien", "096": "Brunei", "100": "Bulgarien", "854": "Burkina Faso", "108": "Burundi",
+            "116": "Kambodscha", "120": "Kamerun", "124": "Kanada", "132": "Kap Verde",
+            "140": "Zentralafrikanische Republik", "148": "Tschad", "152": "Chile", "156": "Volksrepublik China",
+            "170": "Kolumbien", "174": "Komoren", "178": "Republik Kongo", "180": "Demokratische Republik Kongo",
+            "188": "Costa Rica", "384": "Elfenbeinküste", "191": "Kroatien", "192": "Kuba", "196": "Republik Zypern",
+            "203": "Tschechien", "208": "Dänemark", "262": "Dschibuti", "212": "Dominica",
+            "214": "Dominikanische Republik", "218": "Ecuador", "818": "Ägypten", "222": "El Salvador",
+            "226": "Äquatorialguinea", "232": "Eritrea", "233": "Estland", "748": "Eswatini", "231": "Äthiopien",
+            "242": "Fidschi", "246": "Finnland", "250": "Frankreich", "266": "Gabun", "270": "Gambia",
+            "268": "Georgien", "276": "Deutschland", "288": "Ghana", "300": "Griechenland", "308": "Grenada",
+            "320": "Guatemala", "324": "Guinea", "624": "Guinea-Bissau", "328": "Guyana", "332": "Haiti",
+            "340": "Honduras", "348": "Ungarn", "352": "Island", "356": "Indien", "360": "Indonesien",
+            "364": "Iran", "368": "Irak", "372": "Irland", "376": "Israel", "380": "Italien", "388": "Jamaika",
+            "392": "Japan", "400": "Jordanien", "398": "Kasachstan", "404": "Kenia", "296": "Kiribati",
+            "408": "Nordkorea", "410": "Südkorea", "414": "Kuwait", "417": "Kirgisistan", "418": "Laos",
+            "428": "Lettland", "422": "Libanon", "426": "Lesotho", "430": "Liberia", "434": "Libyen",
+            "438": "Liechtenstein", "440": "Litauen", "442": "Luxemburg", "450": "Madagaskar", "454": "Malawi",
+            "458": "Malaysia", "462": "Malediven", "466": "Mali", "470": "Malta", "584": "Marshallinseln",
+            "478": "Mauretanien", "480": "Mauritius", "484": "Mexiko", "583": "Föderierte Staaten von Mikronesien",
+            "498": "Republik Moldau", "492": "Monaco", "496": "Mongolei", "499": "Montenegro", "504": "Marokko",
+            "508": "Mosambik", "104": "Myanmar", "516": "Namibia", "520": "Nauru", "524": "Nepal",
+            "528": "Königreich der Niederlande", "554": "Neuseeland", "558": "Nicaragua", "562": "Niger",
+            "566": "Nigeria", "807": "Nordmazedonien", "578": "Norwegen", "512": "Oman", "586": "Pakistan",
+            "585": "Palau", "591": "Panama", "598": "Papua-Neuguinea", "600": "Paraguay", "604": "Peru",
+            "608": "Philippinen", "616": "Polen", "620": "Portugal", "634": "Katar", "642": "Rumänien",
+            "643": "Russland", "646": "Ruanda", "659": "St. Kitts und Nevis", "662": "St. Lucia",
+            "670": "St. Vincent und die Grenadinen", "882": "Samoa", "674": "San Marino",
+            "678": "São Tomé und Príncipe", "682": "Saudi-Arabien", "686": "Senegal", "688": "Serbien",
+            "690": "Seychellen", "694": "Sierra Leone", "702": "Singapur", "703": "Slowakei", "705": "Slowenien",
+            "090": "Salomonen", "706": "Somalia", "710": "Südafrika", "728": "Südsudan", "724": "Spanien",
+            "144": "Sri Lanka", "729": "Sudan", "740": "Suriname", "752": "Schweden", "756": "Schweiz",
+            "760": "Syrien", "158": "Taiwan", "762": "Tadschikistan", "834": "Tansania", "764": "Thailand",
+            "626": "Osttimor", "768": "Togo", "776": "Tonga", "780": "Trinidad und Tobago", "788": "Tunesien",
+            "792": "Türkei", "795": "Turkmenistan", "798": "Tuvalu", "800": "Uganda", "804": "Ukraine",
+            "784": "Vereinigte Arabische Emirate", "826": "Vereinigtes Königreich", "840": "Vereinigte Staaten",
+            "858": "Uruguay", "860": "Usbekistan", "548": "Vanuatu", "336": "Vatikanstadt", "862": "Venezuela",
+            "704": "Vietnam", "887": "Jemen", "894": "Sambia", "716": "Simbabwe", "-99": "Kosovo"
+        };
+
+        const SMALL_ISLAND_COORDS = {
+            "Andorra": [1.52, 42.5], "Liechtenstein": [9.55, 47.16], "Malta": [14.37, 35.93],
+            "Monaco": [7.42, 43.73], "San Marino": [12.45, 43.94], "Vatikanstadt": [12.45, 41.9],
+            "Bahrain": [50.55, 26.06], "Malediven": [73.22, 3.2], "Singapur": [103.82, 1.35],
+            "Komoren": [43.33, -11.64], "Kap Verde": [-23.6, 15.12], "Mauritius": [57.55, -20.34],
+            "São Tomé und Príncipe": [6.61, 0.18], "Seychellen": [55.49, -4.68],
+            "Antigua und Barbuda": [-61.79, 17.06], "Barbados": [-59.54, 13.19], "Dominica": [-61.37, 15.41],
+            "Grenada": [-61.67, 12.11], "St. Kitts und Nevis": [-62.78, 17.35], "St. Lucia": [-60.97, 13.9],
+            "St. Vincent und die Grenadinen": [-61.28, 12.98], "Trinidad und Tobago": [-61.22, 10.69],
+            "Fidschi": [178.06, -17.71], "Kiribati": [-168.73, -3.37], "Marshallinseln": [171.18, 7.13],
+            "Föderierte Staaten von Mikronesien": [150.55, 7.42], "Nauru": [166.93, -0.52],
+            "Palau": [134.58, 7.51], "Samoa": [-172.1, -13.75], "Tonga": [-175.19, -21.17],
+            "Tuvalu": [177.64, -7.1], "Vanuatu": [166.95, -15.37]
+        };
+
+        const WORLD_ATLAS_CACHE_KEY = 'wikitok_world_geo_cache_v1';
+
         async function loadWorldGeoFeatures() {
             if (worldGeoFeaturesCache) return worldGeoFeaturesCache;
+            try {
+                const cachedRaw = localStorage.getItem(WORLD_ATLAS_CACHE_KEY);
+                if (cachedRaw) {
+                    const parsed = JSON.parse(cachedRaw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        worldGeoFeaturesCache = parsed;
+                        return worldGeoFeaturesCache;
+                    }
+                }
+            } catch (e) {}
+
             try {
                 // 50m Auflösung enthält deutlich mehr Inseln & Küstendetails als 110m
                 const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
                 const topo = await res.json();
                 const geo = topojson.feature(topo, topo.objects.countries);
                 worldGeoFeaturesCache = geo.features;
+                try { localStorage.setItem(WORLD_ATLAS_CACHE_KEY, JSON.stringify(worldGeoFeaturesCache)); } catch (e) {}
                 return worldGeoFeaturesCache;
             } catch (e) {
                 try {
@@ -2542,6 +2823,7 @@
                     const topo = await fallbackRes.json();
                     const geo = topojson.feature(topo, topo.objects.countries);
                     worldGeoFeaturesCache = geo.features;
+                    try { localStorage.setItem(WORLD_ATLAS_CACHE_KEY, JSON.stringify(worldGeoFeaturesCache)); } catch (e) {}
                     return worldGeoFeaturesCache;
                 } catch (err) {
                     console.warn('Weltkarte konnte nicht geladen werden:', err);
@@ -2550,11 +2832,9 @@
             }
         }
 
-        function getContinentProgress(continentId, state = userState) {
-            const cont = CONTINENTS_DATA.find(c => c.id === continentId);
-            if (!cont) return [0, 1];
-            const visited = cont.countries.filter(c => state.visitedCountries.includes(c)).length;
-            return [visited, cont.countries.length];
+        function countryCodeToEmoji(code) {
+            if (!code || code.length !== 2) return '🏳️';
+            return code.toUpperCase().replace(/./g, char => String.fromCodePoint(127397 + char.charCodeAt(0)));
         }
 
         function isContinentComplete(continentId, state = userState) {
@@ -2779,24 +3059,30 @@
 
             let promptHtml = '';
             if (q.type === 'flag') {
+                const flagEmoji = countryCodeToEmoji(q.meta.code);
                 promptHtml = `
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">🚩 Flaggen-Rätsel</span>
                         <span class="text-[11px] font-bold text-zinc-400">${escapeHtml(q.continent)}</span>
                     </div>
-                    <div class="w-44 h-28 mx-auto rounded-2xl overflow-hidden border border-white/15 bg-black/50 shadow-lg mb-3 flex items-center justify-center">
-                        <img src="${flagUrl}" alt="Flagge" class="w-full h-full object-cover">
+                    <div class="w-44 h-28 mx-auto rounded-2xl overflow-hidden border border-white/15 bg-zinc-950 shadow-lg mb-3 flex items-center justify-center relative">
+                        <span class="text-6xl select-none">${flagEmoji}</span>
+                        <img src="${flagUrl}" alt="Flagge" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'">
                     </div>
                     <h3 class="text-lg font-black text-center text-white">Zu welchem Land gehört diese Flagge?</h3>
                 `;
             } else {
+                const flagEmoji = countryCodeToEmoji(q.meta.code);
                 promptHtml = `
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">🏛️ Hauptstadt-Quiz</span>
                         <span class="text-[11px] font-bold text-zinc-400">${escapeHtml(q.continent)}</span>
                     </div>
                     <div class="flex items-center justify-center gap-2.5 mb-2">
-                        <img src="${flagUrl}" alt="${escapeHtml(q.targetCountry)}" class="w-8 h-6 object-cover rounded border border-white/20">
+                        <div class="w-9 h-6 rounded border border-white/20 bg-zinc-950 flex items-center justify-center overflow-hidden relative">
+                            <span class="text-base">${flagEmoji}</span>
+                            <img src="${flagUrl}" alt="${escapeHtml(q.targetCountry)}" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'">
+                        </div>
                     </div>
                     <h3 class="text-lg font-black text-center text-white">Wie heißt die Hauptstadt von <span class="text-amber-300">${escapeHtml(q.targetCountry)}</span>?</h3>
                 `;
@@ -3231,20 +3517,6 @@
         }
 
         function renderAchievementsView() {
-            const tagsWrap = document.getElementById('profile-interests-tags');
-            if (tagsWrap) {
-                const selectedObjs = INTEREST_TOPICS.filter(t => (userState.selectedInterests || []).includes(t.id));
-                if (selectedObjs.length === 0) {
-                    tagsWrap.innerHTML = `<span class="text-xs text-zinc-500">Noch keine Schwerpunkte gewählt – tippe oben auf „Interessen anpassen“.</span>`;
-                } else {
-                    tagsWrap.innerHTML = selectedObjs.map(t => `
-                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 text-zinc-200 border border-white/10">
-                            ${t.emoji} ${escapeHtml(t.label)}
-                        </span>
-                    `).join('');
-                }
-            }
-
             const badgesGrid = document.getElementById('badges-grid');
             if (badgesGrid) {
                 badgesGrid.innerHTML = ACHIEVEMENTS_DATA.map(ach => {
@@ -3301,10 +3573,39 @@
             renderAchievementsView();
         }
 
-        function renderSettingsState() {
+        function renderSettingsView() {
+            const tagsWrap = document.getElementById('profile-interests-tags');
+            if (tagsWrap) {
+                const selectedObjs = INTEREST_TOPICS.filter(t => (userState.selectedInterests || []).includes(t.id));
+                if (selectedObjs.length === 0) {
+                    tagsWrap.innerHTML = `<span class="text-xs text-zinc-500">Noch keine Schwerpunkte gewählt – tippe oben auf „Themen wählen“.</span>`;
+                } else {
+                    tagsWrap.innerHTML = selectedObjs.map(t => `
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 text-zinc-200 border border-white/10">
+                            ${t.emoji} ${escapeHtml(t.label)}
+                        </span>
+                    `).join('');
+                }
+            }
+
+            const isEn = getWikiLang() === 'en';
+            const btnDe = document.getElementById('lang-btn-de');
+            const btnEn = document.getElementById('lang-btn-en');
+            if (btnDe && btnEn) {
+                btnDe.className = !isEn ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-black transition' : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-zinc-400 transition';
+                btnEn.className = isEn ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-black transition' : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-zinc-400 transition';
+            }
+
             const imgBtn = document.getElementById('toggle-always-images');
             if (imgBtn) {
                 imgBtn.className = userState.settings.alwaysImages
+                    ? 'w-12 h-7 rounded-full bg-cyan-500 p-1 transition flex items-center justify-end'
+                    : 'w-12 h-7 rounded-full bg-zinc-700 p-1 transition flex items-center justify-start';
+            }
+
+            const recallBtn = document.getElementById('toggle-recall-quiz');
+            if (recallBtn) {
+                recallBtn.className = userState.settings.recallQuiz
                     ? 'w-12 h-7 rounded-full bg-cyan-500 p-1 transition flex items-center justify-end'
                     : 'w-12 h-7 rounded-full bg-zinc-700 p-1 transition flex items-center justify-start';
             }
@@ -3316,26 +3617,43 @@
             const isShort = userState.settings.extractLength === 'short';
             document.getElementById('len-btn-short').className = isShort ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-zinc-400';
             document.getElementById('len-btn-long').className = !isShort ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-black' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-zinc-400';
+            lucide.createIcons();
+        }
+
+        function setWikiLanguage(lang) {
+            if (getWikiLang() === lang) return;
+            userState.settings.wikiLang = lang;
+            cachedOnThisDayItems = null;
+            saveUserState();
+            renderSettingsView();
+
+            const feed = document.getElementById('feed-container');
+            if (feed) {
+                feed.innerHTML = '';
+                loadedArticleTitles.clear();
+                loadMoreArticles(6);
+            }
+            showToast(lang === 'en' ? '🇬🇧 English Wikipedia' : '🇩🇪 Deutsche Wikipedia', lang === 'en' ? 'Feed switched to English!' : 'Feed auf Deutsch umgestellt!', 'info');
         }
 
         function toggleSetting(key) {
             userState.settings[key] = !userState.settings[key];
             saveUserState();
-            renderSettingsState();
+            renderSettingsView();
             showToast('⚙️ Gespeichert', 'Einstellung wurde übernommen.', 'info');
         }
 
         function setFontSizeSetting(size) {
             userState.settings.fontSize = size;
             saveUserState();
-            renderSettingsState();
+            renderSettingsView();
             showToast('🔤 Schriftgröße', `Auf „${size === 'large' ? 'Groß' : 'Normal'}“ geändert.`, 'info');
         }
 
         function setExtractLengthSetting(len) {
             userState.settings.extractLength = len;
             saveUserState();
-            renderSettingsState();
+            renderSettingsView();
             showToast('📝 Textlänge', `Auf „${len === 'short' ? 'Kurz' : 'Ausführlich'}“ geändert.`, 'info');
         }
 
@@ -3366,7 +3684,7 @@
                 userState.likedArticles = [];
                 btn.textContent = 'Zurücksetzen';
                 saveUserState();
-                renderAchievementsView();
+                renderSettingsView();
                 showToast('🧠 Zurückgesetzt', 'Interessen & Likes wurden gelöscht.', 'info');
             } else {
                 userState = {
@@ -3382,13 +3700,14 @@
                     articleXpEarned: {},
                     seenTopicArticles: {},
                     totalStudySeconds: 0,
+                    lastDailyHighlightDate: '',
                     settings: userState.settings,
                     streak: 1,
                     lastActiveDate: new Date().toISOString().split('T')[0]
                 };
                 btn.textContent = 'Alles löschen';
                 saveUserState();
-                renderAchievementsView();
+                renderSettingsView();
                 showToast('🗑️ Neustart', 'Alle Fortschritte & Erfolge wurden gelöscht.', 'info');
             }
         }
@@ -3467,6 +3786,9 @@
             loadUserState();
             initActiveReadingTracker();
             lucide.createIcons();
+
+            // Weltkarten-Daten vorab für Offline-Nutzung im Quiz cachen
+            loadWorldGeoFeatures().catch(() => {});
 
             if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
