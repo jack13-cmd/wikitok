@@ -182,7 +182,7 @@
 <body class="bg-black text-white select-none">
 
     <!-- ==================== TOP HEADER & NAVIGATION ==================== -->
-    <header class="fixed top-0 left-0 right-0 z-40 pt-safe px-3 pb-2 bg-gradient-to-b from-black/90 via-black/55 to-transparent pointer-events-none">
+    <header id="main-app-header" class="fixed top-0 left-0 right-0 z-40 pt-safe px-3 pb-2 bg-gradient-to-b from-black/90 via-black/55 to-transparent pointer-events-none">
         <div class="max-w-lg mx-auto flex items-center justify-between gap-2 pointer-events-auto">
             <!-- Logo / Streak -->
             <div class="flex items-center gap-1.5 shrink-0">
@@ -679,6 +679,12 @@
 
                 <!-- Schnelle Fakten-Box (aus Infobox extrahiert) -->
                 <div id="reader-facts-box" class="hidden mx-5 mt-4 bg-zinc-900/90 border border-white/10 rounded-2xl p-3.5 grid grid-cols-2 gap-2.5"></div>
+
+                <!-- Kompakte "Das Wichtigste in Kürze"-Box (TL;DR) -->
+                <div id="reader-tldr-box" class="hidden mx-5 mt-4 bg-gradient-to-br from-cyan-950/55 via-zinc-900 to-indigo-950/45 border border-cyan-400/25 rounded-2xl p-4"></div>
+
+                <!-- Interaktives Inhaltsverzeichnis -->
+                <div id="reader-toc-box" class="hidden mx-5 mt-3 bg-zinc-900/85 border border-white/10 rounded-2xl p-3.5"></div>
 
                 <!-- Formatierter Artikelkörper mit eingebetteten Bildern -->
                 <div id="reader-body" class="wiki-reader-prose px-5 pt-4 pb-16">
@@ -1864,14 +1870,37 @@
             if (!query) return null;
             if (commonsImageCache.has(query)) return commonsImageCache.get(query);
             try {
-                const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*`;
+                // 1. Zuerst echte eingebettete Bilder direkt aus dem Wikipedia-Artikel selbst laden!
+                const pageImgUrl = `${getWikiApiBase()}?action=query&titles=${encodeURIComponent(query)}&redirects=1&generator=images&gimlimit=8&prop=imageinfo&iiprop=url|size&iiurlwidth=1000&format=json&origin=*`;
+                const pRes = await fetch(pageImgUrl);
+                const pData = await pRes.json();
+                const pPages = Object.values(pData?.query?.pages || {});
+                for (const p of pPages) {
+                    const info = p.imageinfo?.[0];
+                    const imgUrl = info?.thumburl || info?.url;
+                    const w = info?.width || 0;
+                    const h = info?.height || 0;
+                    if (
+                        imgUrl &&
+                        !/\.(svg|pdf|tif|tiff|ogg|webm)$/i.test(imgUrl) &&
+                        !/Flag_of_|Coat_of_arms|Commons-logo|Wiki|Icon|Symbol|Question_book|Crystal_Clear|Disambig|Red_pog|Locator_map|Map_of_/i.test(imgUrl) &&
+                        (w === 0 || w >= 280) &&
+                        (h === 0 || h >= 200)
+                    ) {
+                        commonsImageCache.set(query, imgUrl);
+                        return imgUrl;
+                    }
+                }
+
+                // 2. Falls im Artikel selbst kein Foto steckt: exakte Phrasensuche auf Wikimedia Commons
+                const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent('"' + query + '" filetype:bitmap')}&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url|size&iiurlwidth=1000&format=json&origin=*`;
                 const res = await fetch(url);
                 const data = await res.json();
                 const pages = Object.values(data?.query?.pages || {});
                 for (const p of pages) {
                     const info = p.imageinfo?.[0];
                     const imgUrl = info?.thumburl || info?.url;
-                    if (imgUrl && !/\.(svg|pdf|tif|tiff)$/i.test(imgUrl)) {
+                    if (imgUrl && !/\.(svg|pdf|tif|tiff)$/i.test(imgUrl) && !/Flag_of_|Coat_of_arms|Map_of_|Locator/i.test(imgUrl)) {
                         commonsImageCache.set(query, imgUrl);
                         return imgUrl;
                     }
@@ -2396,17 +2425,18 @@
             const heroGrad = document.getElementById('reader-hero-gradient');
             const heroText = document.getElementById('reader-hero-text');
             const factsBox = document.getElementById('reader-facts-box');
+            const tldrBox = document.getElementById('reader-tldr-box');
+            const tocBox = document.getElementById('reader-toc-box');
             const readTimePill = document.getElementById('reader-readtime-pill');
             const diveBtn = document.getElementById('reader-dive-btn');
             const extLink = document.getElementById('reader-external-link');
             const scrollWrap = document.getElementById('reader-content-scroll');
 
-            const lang = getWikiLang();
             readerOpenArticleTitle = title;
             markArticleAsRead(title);
-            if (activeTab === 'countries') renderCountriesView();
 
             const cached = articleCache.get(title);
+            const lang = getWikiLang();
             titleEl.textContent = title;
             descEl.textContent = cached?.description || 'Wikipedia';
             extLink.href = cached?.url || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
@@ -2422,8 +2452,9 @@
                     imgEl.src = src;
                     imgEl.classList.remove('hidden');
                     heroGrad.classList.remove('hidden');
-                    heroText.className = 'relative -mt-20 px-5 pb-5 pt-6 z-10';
+                    heroText.className = 'relative z-10 p-5 -mt-16';
                 } else {
+                    imgEl.src = '';
                     imgEl.classList.add('hidden');
                     heroGrad.classList.add('hidden');
                     heroText.className = 'p-5';
@@ -2433,6 +2464,8 @@
             setHeroImage(cached?.image || null);
             factsBox.classList.add('hidden');
             factsBox.innerHTML = '';
+            if (tldrBox) { tldrBox.classList.add('hidden'); tldrBox.innerHTML = ''; }
+            if (tocBox) { tocBox.classList.add('hidden'); tocBox.innerHTML = ''; }
             if (readTimePill) readTimePill.textContent = 'Lädt…';
 
             bodyEl.innerHTML = `
@@ -2530,11 +2563,17 @@
 
                 // 4. Sauberes Magazin-Layout aus Überschriften, Absätzen, Listen & Bildern zusammenbauen
                 const cleanBlocks = [];
+                const tocItems = [];
+                const introParagraphs = [];
+                const sectionKeySentences = [];
+                let currentChapterName = '';
+                let capturedForCurrentChapter = false;
                 let sectionCount = 0;
                 let mediaIdx = 0;
                 let wordCount = 0;
+                let firstSectionSeen = false;
 
-                const stopHeadings = new Set(['literatur', 'weblinks', 'einzelnachweise', 'siehe auch', 'quellen', 'anmerkungen']);
+                const stopHeadings = new Set(['literatur', 'weblinks', 'einzelnachweise', 'siehe auch', 'quellen', 'anmerkungen', 'references', 'external links', 'see also', 'further reading']);
 
                 for (const child of Array.from(root.children)) {
                     const tag = child.tagName;
@@ -2542,6 +2581,7 @@
                         const headingText = child.textContent.replace(/\[[^\]]*\]/g, '').trim();
                         if (!headingText) continue;
                         if (stopHeadings.has(headingText.toLowerCase())) break;
+                        firstSectionSeen = true;
 
                         // Vor jedem 2. Hauptabschnitt ein passendes Artikelbild als visuelle Karte einstreuen
                         if (sectionCount > 0 && sectionCount % 2 === 0 && mediaIdx < mediaCards.length) {
@@ -2555,12 +2595,28 @@
                         }
 
                         const hTag = (tag === 'H3' || child.classList?.contains('mw-heading3')) ? 'h3' : 'h2';
-                        cleanBlocks.push(`<${hTag}>${escapeHtml(headingText)}</${hTag}>`);
-                        if (hTag === 'h2') sectionCount++;
+                        const secId = `reader-sec-${tocItems.length}`;
+                        tocItems.push({ id: secId, title: headingText, level: hTag });
+                        cleanBlocks.push(`<${hTag} id="${secId}" class="scroll-mt-4">${escapeHtml(headingText)}</${hTag}>`);
+                        if (hTag === 'h2') {
+                            sectionCount++;
+                            currentChapterName = headingText;
+                            capturedForCurrentChapter = false;
+                        }
                     } else if (tag === 'P') {
                         const text = child.textContent.replace(/\[[^\]]*\]/g, '').trim();
                         if (text.length < 2) continue;
                         wordCount += text.split(/\s+/).length;
+                        if (!firstSectionSeen && introParagraphs.length < 3) {
+                            introParagraphs.push(text);
+                        } else if (firstSectionSeen && currentChapterName && !capturedForCurrentChapter && sectionKeySentences.length < 5) {
+                            const sents = splitSentencesSmart(text);
+                            const bestSent = sents.find(s => s.length >= 45 && s.length <= 220);
+                            if (bestSent) {
+                                sectionKeySentences.push({ chapter: currentChapterName, sentence: bestSent });
+                                capturedForCurrentChapter = true;
+                            }
+                        }
                         cleanBlocks.push(`<p>${escapeHtml(text)}</p>`);
                     } else if (tag === 'UL' || tag === 'OL') {
                         const items = Array.from(child.querySelectorAll(':scope > li'))
@@ -2575,6 +2631,56 @@
                         const qText = child.textContent.replace(/\[[^\]]*\]/g, '').trim();
                         if (qText) cleanBlocks.push(`<blockquote>${escapeHtml(qText)}</blockquote>`);
                     }
+                }
+
+                // "Das Wichtigste in Kürze"-Box befüllen (echte vollständige Sätze aus Einleitung & Hauptkapiteln)
+                const tldrPoints = buildSmartSummaryPoints(introParagraphs, sectionKeySentences);
+                if (tldrBox && tldrPoints.length >= 2) {
+                    const lang = getWikiLang();
+                    tldrBox.innerHTML = `
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                                <span>⚡</span>
+                                <span>${lang === 'en' ? 'Key Takeaways (TL;DR)' : 'Das Wichtigste in Kürze'}</span>
+                            </span>
+                            <span class="text-[10px] font-bold text-zinc-400">~30 Sek.</span>
+                        </div>
+                        <ul class="space-y-2 text-xs text-zinc-200 leading-relaxed">
+                            ${tldrPoints.map(pt => `
+                                <li class="flex items-start gap-2">
+                                    <span class="text-cyan-400 font-black mt-0.5">•</span>
+                                    <span>${pt.chapter ? `<strong class="text-cyan-200">${escapeHtml(pt.chapter)}:</strong> ` : ''}${escapeHtml(pt.text)}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    `;
+                    tldrBox.classList.remove('hidden');
+                }
+
+                // Interaktives Inhaltsverzeichnis befüllen
+                if (tocBox && tocItems.length >= 2) {
+                    const lang = getWikiLang();
+                    const mainChapters = tocItems.filter(t => t.level === 'h2');
+                    const displayChapters = mainChapters.length >= 2 ? mainChapters : tocItems;
+                    tocBox.innerHTML = `
+                        <details ${wordCount > 700 ? 'open' : ''} class="group">
+                            <summary class="list-none flex items-center justify-between cursor-pointer text-xs font-extrabold text-zinc-200">
+                                <span class="flex items-center gap-1.5">
+                                    <span>📑</span>
+                                    <span>${lang === 'en' ? `Contents (${displayChapters.length} chapters)` : `Inhaltsverzeichnis (${displayChapters.length} Kapitel)`}</span>
+                                </span>
+                                <span class="text-[11px] text-cyan-300 group-open:rotate-180 transition-transform">▼</span>
+                            </summary>
+                            <div class="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap gap-1.5 max-h-44 overflow-y-auto custom-scroll">
+                                ${displayChapters.map((chap, i) => `
+                                    <button type="button" onclick="scrollToReaderSection('${chap.id}')" class="text-left px-2.5 py-1.5 rounded-xl bg-black/55 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/40 text-[11px] font-semibold text-zinc-200 hover:text-cyan-200 transition">
+                                        <span class="text-zinc-500 mr-1">${i + 1}.</span>${escapeHtml(chap.title)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </details>
+                    `;
+                    tocBox.classList.remove('hidden');
                 }
 
                 // Restliche Bilder am Ende als kleine Bildergalerie anfügen, falls noch welche übrig sind
@@ -2639,8 +2745,9 @@
 
             if (plainParagraphs.length < 2) return null;
 
-            const factSentence = plainParagraphs[Math.min(1, plainParagraphs.length - 1)].split('. ')[0].trim() + '.';
-            if (factSentence.length < 35 || factSentence.length > 180) return null;
+            const candidateSentences = splitSentencesSmart(plainParagraphs[Math.min(1, plainParagraphs.length - 1)]);
+            const factSentence = candidateSentences[0] || '';
+            if (factSentence.length < 35 || factSentence.length > 200) return null;
 
             const lang = getWikiLang();
             const distractors = lang === 'en'
@@ -2662,6 +2769,47 @@
                 correctAnswer: factSentence,
                 options
             };
+        }
+
+        // Trennt Sätze sauber, ohne bei Abkürzungen ("bzw.", "v. Chr.", "z. B.", "ca.") oder Ordinalzahlen ("8.") abzuschneiden
+        function splitSentencesSmart(text) {
+            if (!text) return [];
+            const protectedText = text
+                .replace(/\b(bzw|ca|usw|etc|vgl|inkl|exkl|evtl|ggf|insb|sog|hrsg|dr|prof|st|nr|mio|mrd|mill|bd|jh|abb|kap|abs|art|sek|min|std|vor|nach)\./gi, '$1<DOT>')
+                .replace(/\b([vzun])\.\s*(Chr|u\.\s*Z|a)\./gi, '$1<DOT> $2<DOT>')
+                .replace(/\b(z|u|d|o|i|m|s|v)\.\s*([BAnhRswV])\./g, '$1<DOT> $2<DOT>')
+                .replace(/\b(\d{1,3})\.(?=\s+[a-zäöüßA-ZÄÖÜ])/g, '$1<DOT>');
+
+            return protectedText
+                .split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ0-9„"'(])/)
+                .map(s => s.replace(/<DOT>/g, '.').trim())
+                .filter(Boolean);
+        }
+
+        function buildSmartSummaryPoints(introParagraphs, sectionKeySentences) {
+            const points = [];
+            const seen = new Set();
+
+            // 1. Kernaussage(n) aus der Einleitung (vollständige Sätze!)
+            const introSentences = introParagraphs.flatMap(p => splitSentencesSmart(p));
+            for (const s of introSentences) {
+                if (s.length >= 40 && s.length <= 240 && !seen.has(s)) {
+                    seen.add(s);
+                    points.push({ chapter: '', text: s });
+                    if (points.length >= 2) break;
+                }
+            }
+
+            // 2. Jeweils 1 prägnanter Fakt aus den wichtigsten Hauptkapiteln ergänzen
+            for (const item of sectionKeySentences) {
+                if (points.length >= 4) break;
+                if (!seen.has(item.sentence)) {
+                    seen.add(item.sentence);
+                    points.push({ chapter: item.chapter, text: item.sentence });
+                }
+            }
+
+            return points;
         }
 
         function answerArticleRecallQuiz(idx) {
@@ -2708,6 +2856,15 @@
         function closeReaderModal() {
             readerOpenArticleTitle = null;
             document.getElementById('reader-modal').classList.add('hidden');
+        }
+
+        function scrollToReaderSection(secId) {
+            const target = document.getElementById(secId);
+            const scrollWrap = document.getElementById('reader-content-scroll');
+            if (target && scrollWrap) {
+                const topOffset = target.offsetTop - 16;
+                scrollWrap.scrollTo({ top: Math.max(0, topOffset), behavior: 'smooth' });
+            }
         }
 
         /* ==========================================================================
@@ -3018,18 +3175,22 @@
             const flagUrl = `https://flagcdn.com/w320/${q.meta.code}.png`;
 
             if (q.type === 'map') {
+                // Obere Haupt-Navigationsleiste ausblenden, damit nichts über der Karte/Flagge liegt
+                const mainHeader = document.getElementById('main-app-header');
+                if (mainHeader) mainHeader.classList.add('hidden');
+
                 box.innerHTML = `
                     <div id="quiz-map-fullscreen-shell" class="fixed inset-0 z-50 bg-slate-950 flex flex-col pt-safe pb-safe">
                         <!-- Top-Leiste im Vollbild-Kartenmodus -->
-                        <div class="px-4 py-3 bg-slate-900/95 border-b border-white/15 flex items-center justify-between gap-2 shrink-0">
+                        <div class="px-4 py-3.5 bg-slate-900 border-b border-white/15 flex items-center justify-between gap-2 shrink-0 shadow-lg">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <img src="${flagUrl}" alt="${escapeHtml(q.targetCountry)}" class="w-9 h-6 object-cover rounded border border-white/25 shrink-0">
+                                <img src="${flagUrl}" alt="${escapeHtml(q.targetCountry)}" class="w-10 h-7 object-cover rounded border border-white/25 shrink-0">
                                 <div class="min-w-0">
                                     <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">🗺️ Weltkarten-Suche · ${escapeHtml(q.continent)}</div>
                                     <h3 class="text-sm sm:text-base font-black text-white truncate">Tippe auf: <span class="text-emerald-300">${escapeHtml(q.targetCountry)}</span></h3>
                                 </div>
                             </div>
-                            <button type="button" onclick="exitFullscreenQuizMap()" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 border border-white/15 shrink-0">
+                            <button type="button" onclick="exitFullscreenQuizMap()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-extrabold text-white border border-white/20 shrink-0 active:scale-95">
                                 Schließen ✕
                             </button>
                         </div>
@@ -3258,6 +3419,9 @@
         }
 
         function exitFullscreenQuizMap() {
+            const mainHeader = document.getElementById('main-app-header');
+            if (mainHeader) mainHeader.classList.remove('hidden');
+
             const shell = document.getElementById('quiz-map-fullscreen-shell');
             if (shell) shell.remove();
             activeQuizMapContext = null;
