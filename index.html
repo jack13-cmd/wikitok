@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="WikiTok">
     <meta name="theme-color" content="#000000">
     <meta name="mobile-web-app-capable" content="yes">
-    <link id="pwa-manifest-link" rel="manifest">
+    <link rel="manifest" href="./manifest.json">
     <link id="apple-touch-icon-link" rel="apple-touch-icon">
 
     <!-- Tailwind CSS -->
@@ -140,7 +140,7 @@
         }
     </style>
 
-    <!-- PWA Manifest & Icon Generator (damit Android Chrome "App installieren" anbietet) -->
+    <!-- PWA Icon & Service-Worker Registrierung -->
     <script>
         (function setupPWA() {
             try {
@@ -149,14 +149,12 @@
                 canvas.height = 512;
                 const ctx = canvas.getContext('2d');
 
-                // Hintergrund mit edlem Verlauf
                 const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
                 bgGrad.addColorStop(0, '#09090b');
                 bgGrad.addColorStop(1, '#18181b');
                 ctx.fillStyle = bgGrad;
                 ctx.fillRect(0, 0, 512, 512);
 
-                // Leuchtender Ring
                 const ringGrad = ctx.createLinearGradient(60, 60, 452, 452);
                 ringGrad.addColorStop(0, '#ec4899');
                 ringGrad.addColorStop(1, '#22d3ee');
@@ -166,52 +164,20 @@
                 ctx.arc(256, 256, 195, 0, Math.PI * 2);
                 ctx.stroke();
 
-                // Typografie "W"
                 ctx.fillStyle = '#ffffff';
                 ctx.font = '900 220px Inter, system-ui, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('W', 256, 268);
 
-                const iconDataUrl = canvas.toDataURL('image/png');
                 const appleLink = document.getElementById('apple-touch-icon-link');
-                if (appleLink) appleLink.href = iconDataUrl;
+                if (appleLink) appleLink.href = canvas.toDataURL('image/png');
 
-                const currentUrl = window.location.href.split('#')[0];
-                const manifest = {
-                    name: 'WikiTok – Wissen zum Scrollen',
-                    short_name: 'WikiTok',
-                    description: 'Entdecke Wikipedia-Wissen, Länder und Epochen im vertikalen Feed.',
-                    start_url: currentUrl,
-                    scope: currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1),
-                    display: 'standalone',
-                    orientation: 'portrait',
-                    background_color: '#000000',
-                    theme_color: '#000000',
-                    icons: [
-                        {
-                            src: iconDataUrl,
-                            sizes: '512x512',
-                            type: 'image/png',
-                            purpose: 'any maskable'
-                        }
-                    ]
-                };
-
-                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(manifestBlob);
-                const manifestLink = document.getElementById('pwa-manifest-link');
-                if (manifestLink) manifestLink.href = manifestUrl;
-
-                // Minimaler Blob-Service-Worker für Chrome PWA-Installierbarkeit
-                if ('serviceWorker' in navigator && location.protocol === 'https:') {
-                    const swCode = `
-                        self.addEventListener('install', (e) => self.skipWaiting());
-                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-                        self.addEventListener('fetch', (e) => {});
-                    `;
-                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                // Echte sw.js Datei registrieren (erforderlich für Android Chrome App-Installation)
+                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+                        console.warn('Service Worker Registrierung:', err);
+                    });
                 }
             } catch (e) {
                 console.warn('PWA Setup Hinweis:', e);
@@ -1123,7 +1089,40 @@
                 headers: { 'Accept': 'application/json' }
             });
             if (!response.ok) throw new Error(`Artikel "${title}" nicht gefunden`);
-            return await response.json();
+            const summary = await response.json();
+
+            // Falls die Summary kein Bild hat, gezielt nach einem Artikelbild in der Media-List suchen
+            if (!summary.originalimage?.source && !summary.thumbnail?.source) {
+                try {
+                    const mediaRes = await fetch(`https://de.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(title)}`);
+                    if (mediaRes.ok) {
+                        const mediaData = await mediaRes.json();
+                        const items = mediaData?.items || [];
+                        const validImage = items.find(item => {
+                            if (item.type !== 'image' || !item.srcset || item.srcset.length === 0) return false;
+                            const src = (item.srcset[0].src || '').toLowerCase();
+                            // Wikipedia-UI-Icons, Logos & winzige Platzhalter ausschließen
+                            return !src.includes('commons-logo') &&
+                                   !src.includes('wikidata-logo') &&
+                                   !src.includes('ambox') &&
+                                   !src.includes('symbol_') &&
+                                   !src.includes('red_pog') &&
+                                   !src.includes('blue_pog') &&
+                                   !src.includes('flag_of_') &&
+                                   !src.endsWith('.svg.png');
+                        });
+                        if (validImage && validImage.srcset?.length > 0) {
+                            const bestSrc = validImage.srcset[validImage.srcset.length - 1].src;
+                            const fullUrl = bestSrc.startsWith('//') ? 'https:' + bestSrc : bestSrc;
+                            summary.originalimage = { source: fullUrl };
+                        }
+                    }
+                } catch (e) {
+                    // Fallback-Poster greift automatisch
+                }
+            }
+
+            return summary;
         }
 
         async function loadMoreFeedCards(count = 4) {
@@ -1210,6 +1209,7 @@
 
             const imgUrl = article.originalimage?.source || article.thumbnail?.source || null;
             const gradientClass = FALLBACK_GRADIENTS[Math.abs(hashString(article.title)) % FALLBACK_GRADIENTS.length];
+            const fallbackPosterHtml = buildFallbackPoster(article, gradientClass, matchedCountry, continentObj);
 
             const isLiked = userState.likedArticles.some(item => item.title === article.title);
             const wikiUrl = article.content_urls?.mobile?.page || article.content_urls?.desktop?.page || `https://de.wikipedia.org/wiki/${encodeURIComponent(article.title)}`;
@@ -1255,9 +1255,9 @@
                     <img src="${imgUrl}" alt="${escapeHtml(article.title)}" loading="lazy"
                          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
                          class="absolute inset-0 w-full h-full object-cover object-center">
-                    <div class="hidden absolute inset-0 bg-gradient-to-br ${gradientClass}"></div>
+                    <div class="hidden absolute inset-0">${fallbackPosterHtml}</div>
                 ` : `
-                    <div class="absolute inset-0 bg-gradient-to-br ${gradientClass}"></div>
+                    <div class="absolute inset-0">${fallbackPosterHtml}</div>
                 `}
 
                 <div class="card-gradient-overlay absolute inset-0 pointer-events-none"></div>
@@ -2362,6 +2362,64 @@
                 hash |= 0;
             }
             return hash;
+        }
+
+        function buildFallbackPoster(article, gradientClass, matchedCountry, continentObj) {
+            const text = `${article.title} ${article.description || ''}`.toLowerCase();
+            let themeEmoji = '📖';
+            let themeLabel = 'WIKIPEDIA ARCHIV';
+
+            if (matchedCountry && continentObj) {
+                themeEmoji = continentObj.emoji;
+                themeLabel = continentObj.name.toUpperCase();
+            } else if (/röm|antike|griechen|ägypt|mittelalter|krieg|kaiser|könig|jahrhundert|geschichte|dynastie/.test(text)) {
+                themeEmoji = '🏛️';
+                themeLabel = 'GESCHICHTE & EPOCHEN';
+            } else if (/stern|planet|galaxie|astronomie|mond|sonne|weltraum|kosmos|komet/.test(text)) {
+                themeEmoji = '🪐';
+                themeLabel = 'KOSMOS & ASTRONOMIE';
+            } else if (/physik|chemie|mathematik|atom|quanten|molekül|formel|theorie/.test(text)) {
+                themeEmoji = '⚛️';
+                themeLabel = 'WISSENSCHAFT';
+            } else if (/tier|pflanze|vogel|fisch|art|gattung|wald|berg|fluss|insel|see/.test(text)) {
+                themeEmoji = '🌿';
+                themeLabel = 'NATUR & ERDE';
+            } else if (/musik|film|maler|roman|kunst|theater|architektur|literatur|autor/.test(text)) {
+                themeEmoji = '🎨';
+                themeLabel = 'KULTUR & KUNST';
+            } else if (/computer|software|technik|maschine|internet|roboter|erfindung/.test(text)) {
+                themeEmoji = '⚙️';
+                themeLabel = 'TECHNIK & INNOVATION';
+            }
+
+            const initial = (article.title || 'W').trim().charAt(0).toUpperCase();
+
+            return `
+                <div class="w-full h-full bg-gradient-to-br ${gradientClass} relative overflow-hidden flex flex-col items-center justify-center p-6">
+                    <!-- Geometrische Wissens-Ringe & Koordinatenlinien -->
+                    <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 400 800" fill="none">
+                        <circle cx="200" cy="260" r="150" stroke="white" stroke-width="1" stroke-dasharray="4 6"/>
+                        <circle cx="200" cy="260" r="220" stroke="white" stroke-width="0.75"/>
+                        <line x1="0" y1="260" x2="400" y2="260" stroke="white" stroke-width="0.5"/>
+                        <line x1="200" y1="40" x2="200" y2="480" stroke="white" stroke-width="0.5"/>
+                    </svg>
+
+                    <!-- Großes transparentes Initial-Wasserzeichen -->
+                    <div class="absolute top-14 select-none pointer-events-none text-[210px] font-black text-white/[0.045] leading-none">
+                        ${escapeHtml(initial)}
+                    </div>
+
+                    <!-- Zentrales Themen-Emblem -->
+                    <div class="relative z-10 -mt-28 flex flex-col items-center text-center">
+                        <div class="w-20 h-20 rounded-3xl bg-white/[0.07] border border-white/15 backdrop-blur-md flex items-center justify-center text-4xl shadow-2xl mb-3">
+                            ${themeEmoji}
+                        </div>
+                        <span class="text-[10px] font-extrabold tracking-[0.22em] text-white/45 uppercase">
+                            ${themeLabel}
+                        </span>
+                    </div>
+                </div>
+            `;
         }
 
         // Initialisierung beim Laden der Seite
